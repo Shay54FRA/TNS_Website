@@ -6,7 +6,7 @@ app = Flask(__name__)
 # BASE DE DONNEES
 BDD = 'base_de_donnees.db'
 
-@app.route('/', methods=['POST'])
+@app.route('/', methods=['GET','POST'])
 def connexion():
 
     # INITIALISATION :
