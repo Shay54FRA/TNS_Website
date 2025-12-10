@@ -1,1 +1,10 @@
+# Ignorer les fichiers compilés Python
+__pycache__/
+*.pyc
+
+# Ignorer la base de données locale (chacun la sienne)
+*.db
+
+# Ignorer l'environnement virtuel (s'il est dans le dossier)
 venv/
+.env
