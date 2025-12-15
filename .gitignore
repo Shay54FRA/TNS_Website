@@ -6,5 +6,5 @@ __pycache__/
 *.db
 
 # Ignorer l'environnement virtuel (s'il est dans le dossier)
-venv/
+venv
 .env
