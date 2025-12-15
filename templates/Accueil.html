@@ -1,113 +1,65 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Accueil</title>
-    <link rel="stylesheet" href="../static/style.css" />
-</head>
-<body>
+{% extends "Base.html" %}
 
-    <div class="app-container">
-        <aside class="sidebar">
-            <div class="sidebar-header">
-                <div class="logo-icon">
-                    <img src="{{ url_for('static', filename='img/logo TNS.ico') }}" alt="Logo TNS">
-                </div>
-            </div>
+{% block title %}Accueil{% endblock %}
 
-            <nav class="sidebar-nav">
-                <ul>
-                    <li><a href="#" class="active">Accueil</a></li>
-                    <li><a href="#"> Projets</a></li>
-                    <li><a href="#"> Clients</a></li>
-                    <li><a href="#"> Paramètres</a></li>
-                </ul>
-            </nav>
-
-            <div class="sidebar-footer">
-                <div class="sidebar-footer">
-                    <a href="{{ url_for('deconnexion') }}">Se déconnecter</a>
-                </div>
-            </div>
-        </aside>
-
-        <main class="main-content">
-            <header class="topbar">
-                <div class="search-bar">
-                    <input type="text" placeholder="Rechercher...">
-                </div>
-                <div class="user-profile">
-                    <div class="user-text">
-                        <span class="name">Utilisateur</span>
-                        <span class="role">Admin</span>
-                    </div>
-                    <img src="https://ui-avatars.com/api/?name=User+Name&background=random" alt="Avatar">
-                </div>
-            </header>
-
-            <div class="content-area">
-                <div class="welcome-section">
-                    <h1>Bonjour, User 👋</h1>
-                    <p>Voici ce qu'il se passe aujourd'hui sur votre espace.</p>
-                </div>
-
-                <div class="stats-grid">
-                    <div class="card stat-card">
-                        <div class="card-header">
-                            <h3>Projet récent</h3>
-                            <span class="badge purple">Modifié hier</span>
-                        </div>
-                        <div class="card-body">
-                            <div class="stat-value">Refonte Site Web</div>
-                            <p class="stat-desc">Dernière mise à jour par <strong>Sophie</strong></p>
-                        </div>
-                        <div class="card-footer">
-                            <a href="#">Voir le projet &rarr;</a>
-                        </div>
-                    </div>
-
-                    <div class="card stat-card">
-                        <div class="card-header">
-                            <h3>Client récent</h3>
-                            <span class="badge green">Contacté à 09:45</span>
-                        </div>
-                        <div class="card-body">
-                            <div class="stat-value">Agence Nova</div>
-                            <p class="stat-desc">Appel téléphonique (15 min)</p>
-                        </div>
-                        <div class="card-footer">
-                            <a href="#">Voir la fiche client &rarr;</a>
-                        </div>
-                    </div>
-                    
-                    <div class="card stat-card">
-                        <div class="card-header">
-                            <h3>Tâches en cours</h3>
-                            <span class="badge orange">Urgent</span>
-                        </div>
-                        <div class="card-body">
-                            <div class="stat-value">3 en attente</div>
-                            <p class="stat-desc">À traiter avant ce soir</p>
-                        </div>
-                         <div class="card-footer">
-                            <a href="#">Voir mes tâches &rarr;</a>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="card table-section">
-                    <h3>Dernières activités</h3>
-                    <div class="placeholder-lines">
-                        <div class="line"></div>
-                        <div class="line"></div>
-                        <div class="line"></div>
-                    </div>
-                </div>
-
-            </div>
-        </main>
+{% block content %}
+<div class="content-area">
+    <div class="welcome-section">
+        <h1>Bonjour, User 👋</h1>
+        <p>Voici ce qu'il se passe aujourd'hui sur votre espace.</p>
     </div>
 
-</body>
-</html>
+    <div class="stats-grid">
+        <div class="card stat-card">
+            <div class="card-header">
+                <h3>Projet récent</h3>
+                <span class="badge purple">Modifié hier</span>
+            </div>
+            <div class="card-body">
+                <div class="stat-value">Refonte Site Web</div>
+                <p class="stat-desc">Dernière mise à jour par <strong>Sophie</strong></p>
+            </div>
+            <div class="card-footer">
+                <a href="#">Voir le projet &rarr;</a>
+            </div>
+        </div>
+
+        <div class="card stat-card">
+            <div class="card-header">
+                <h3>Client récent</h3>
+                <span class="badge green">Contacté à 09:45</span>
+            </div>
+            <div class="card-body">
+                <div class="stat-value">Agence Nova</div>
+                <p class="stat-desc">Appel téléphonique (15 min)</p>
+            </div>
+            <div class="card-footer">
+                <a href="#">Voir la fiche client &rarr;</a>
+            </div>
+        </div>
+        
+        <div class="card stat-card">
+            <div class="card-header">
+                <h3>Tâches en cours</h3>
+                <span class="badge orange">Urgent</span>
+            </div>
+            <div class="card-body">
+                <div class="stat-value">3 en attente</div>
+                <p class="stat-desc">À traiter avant ce soir</p>
+            </div>
+                <div class="card-footer">
+                <a href="#">Voir mes tâches &rarr;</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card table-section">
+        <h3>Dernières activités</h3>
+        <div class="placeholder-lines">
+            <div class="line"></div>
+            <div class="line"></div>
+            <div class="line"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
