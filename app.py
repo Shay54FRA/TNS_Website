@@ -48,6 +48,25 @@ def deconnexion():
     # et donc afficher la page Connexion.html.
     return redirect(url_for('connexion'))
 
+@app.route('/projets')
+def projets():
+    # Redirection vers la page des projets
+    return render_template('Projets.html')
+
+@app.route('/accueil')
+def accueil():
+    # Redirection vers la page d'accueil
+    return render_template('Accueil.html')
+
+@app.route('/clients')
+def clients():
+    # Redirection vers la page des clients
+    return render_template('Clients.html')
+
+@app.route('/parametres')
+def parametres():
+    # Redirection vers la page des paramètres
+    return render_template('Parametres.html')
 
 if __name__ == '__main__':
     app.run(debug=True)
