@@ -1,7 +1,7 @@
 CREATE TABLE members (
     id SERIAL NOT NULL PRIMARY KEY,
     username VARCHAR(40) UNIQUE NOT NULL,
-    mdp PASSWORD NOT NULL,
+    mdp VARCHAR(128) NOT NULL,
     nom VARCHAR(40),
     prenom VARCHAR(40),
     email VARCHAR(120),
@@ -13,7 +13,7 @@ INSERT INTO members (username,mdp) VALUES ("admin",1234);
 CREATE TABLE intervenants (
     id SERIAL NOT NULL PRIMARY KEY,
     username VARCHAR(40) UNIQUE NOT NULL,
-    mdp PASSWORD NOT NULL,
+    mdp VARCHAR(128) NOT NULL,
     nom VARCHAR(40) NOT NULL,
     prenom VARCHAR(40) NOT NULL,
     email VARCHAR(120),
@@ -50,12 +50,12 @@ ALTER TABLE jalons (
     ADD CONSTRAINT cléPrimaireJalons PRIMARY KEY (id,idProjet)
 );
 
-CREATE TABLE specialisation ( --Permettre aux intervenants de renseigner leurs domaines de spécialisation (Front-End/Back-End/Python/Javascript/IA/SQL/...)
+CREATE TABLE specialisations ( --Permettre aux intervenants de renseigner leurs domaines de spécialisation (Front-End/Back-End/Python/Javascript/IA/SQL/...)
     idIntervenant SERIAL NOT NULL REFERENCES intervenants(id)
     domaine VARCHAR(30)
 );
 
-CREATE TABLE autorisation (
+CREATE TABLE autorisations (
     idIntervenant SERIAL NOT NULL REFERENCES intervenants(id)
     idProjet SERIAL NOT NULL REFERENCES projets(id)
 );
