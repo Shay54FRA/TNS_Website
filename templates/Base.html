@@ -17,10 +17,10 @@
 
             <nav class="sidebar-nav">
                 <ul>
-                    <li><a href="{{url_for('accueil')}}" class="active">Accueil</a></li>
-                    <li><a href="{{url_for('projets')}}"> Projets</a></li>
-                    <li><a href="{{url_for('clients')}}"> Clients</a></li>
-                    <li><a href="{{url_for('parametres')}}"> Paramètres</a></li>
+                    <li><a href="{{url_for('accueil')}}" {% block accueil %} {% endblock %}>Accueil</a></li>
+                    <li><a href="{{url_for('projets')}}" {% block projets %} {% endblock %}> Projets</a></li>
+                    <li><a href="{{url_for('clients')}}" {% block clients %} {% endblock %}> Clients</a></li>
+                    <li><a href="{{url_for('parametres')}}" {% block parametres %} {% endblock %}> Paramètres</a></li>
                 </ul>
             </nav>
 
