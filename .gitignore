@@ -8,4 +8,3 @@ __pycache__/
 # Ignorer l'environnement virtuel (s'il est dans le dossier)
 venv/
 .env
-
