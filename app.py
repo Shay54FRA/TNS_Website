@@ -1,9 +1,9 @@
-from flask import Flask, render_template, request, redirect, url_for
+from flask import render_template, request
+from routes import app # importation de l'application
 import sqlite3
 
-app = Flask(__name__)
 
-# BASE DE DONNEES
+# BASE DE DONNEES (reste ici car utilisé par la fonction connexion)
 BDD = 'base_de_donnees.db'
 
 @app.route('/', methods=['GET','POST'])
@@ -40,33 +40,6 @@ def connexion():
     
     return render_template('Connexion.html', error=error)
 
-# Nouvelle route pour se déconnecter
-@app.route('/deconnexion')
-def deconnexion():
-    # On redirige l'utilisateur vers la fonction 'connexion' (qui est la route '/')
-    # Cela va relancer la fonction connexion(), qui va voir qu'on n'est pas en POST,
-    # et donc afficher la page Connexion.html.
-    return redirect(url_for('connexion'))
-
-@app.route('/projets')
-def projets():
-    # Redirection vers la page des projets
-    return render_template('Projets.html')
-
-@app.route('/accueil')
-def accueil():
-    # Redirection vers la page d'accueil
-    return render_template('Accueil.html')
-
-@app.route('/clients')
-def clients():
-    # Redirection vers la page des clients
-    return render_template('Clients.html')
-
-@app.route('/parametres')
-def parametres():
-    # Redirection vers la page des paramètres
-    return render_template('Parametres.html')
 
 if __name__ == '__main__':
     app.run(debug=True)
