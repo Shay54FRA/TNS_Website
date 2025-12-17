@@ -1,4 +1,4 @@
-from app import db # Importer la base de donnée créée dans le app.py
+from extensions import db # Importer la base de donnée créée dans le app.py
 
 class Members(db.Model):
     id = db.Column(db.Integer, nullable=False, primary_key=True)
@@ -8,3 +8,5 @@ class Members(db.Model):
     prenom = db.Column(db.String(60))
     email = db.Column(db.String(120))
     statut = db.Column(db.String(20))
+    projets = db.relationship('Projets', backref='members', lazy=True)
+    jalons = db.relationship('Jalons', backref='members', lazy=True)
