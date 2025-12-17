@@ -32,6 +32,7 @@ CREATE TABLE clients (
 CREATE TABLE projets (
     id SERIAL NOT NULL PRIMARY KEY,
     nom VARCHAR(80) NOT NULL,
+    descript VARCHAR(1000),
     commanditaire SERIAL NOT NULL REFERENCES clients(id),
     chefDeProjet SERIAL NOT NULL REFERENCES members(id),
     dateDebut DATE NOT NULL,
@@ -40,7 +41,7 @@ CREATE TABLE projets (
 
 CREATE TABLE jalons (
     id INTEGER NOT NULL,
-    titre VARCHAR(40),
+    titre VARCHAR(40) NOT NULL,
     descript VARCHAR(251),
     idProjet SERIAL NOT NULL REFERENCES projets(id)
     idCreateur SERIAL REFERENCES members(id)
