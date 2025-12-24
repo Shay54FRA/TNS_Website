@@ -1,10 +1,34 @@
 from flask import render_template, request
+# from extensions import db
 from routes import app # importation de l'application
 import sqlite3
+from models import Members, Intervenants, Projets, Clients, Jalons, Specialisations, Autorisations
 
+app.config['SQLALCHEMY_DATABASE_URI'] = "sqlite:///database.db"
+app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+
+
+# BDD.init_app(app)
+
+def init_db():
+    # Connexion au fichier de base de données
+    conn = sqlite3.connect('database.db')
+    cursor = conn.cursor()
+    
+    # Lecture du fichier .sql
+    with open('db.sql', 'r') as f:
+        sql_script = f.read()
+    
+    # Exécution de toutes les commandes SQL du fichier
+    cursor.executescript(sql_script)
+    
+    conn.commit()
+    conn.close()
+
+init_db()
 
 # BASE DE DONNEES (reste ici car utilisé par la fonction connexion)
-BDD = 'base_de_donnees.db'
+BDD = "database.db"
 
 @app.route('/', methods=['GET','POST'])
 def connexion():
@@ -15,7 +39,7 @@ def connexion():
     if request.method == 'POST':  # si on a cliqué sur le bouton pour se connecter
 
         # RECUPERATION IDENTIFIANT + MDP
-        identifiant = request.form['user'] # recuperation depuis input dans balise <form>
+        username = request.form['user'] # recuperation depuis input dans balise <form>
         motdepasse = request.form['password']
         
         # CONNEXION A LA BDD
@@ -24,7 +48,7 @@ def connexion():
         curseur = connexion_db.cursor() # cureseur qui va permettre de parcourir la bdd
         
         # cherche si l'identifiant et le mot de passe sont corrects
-        curseur.execute('SELECT * FROM users WHERE id=? AND mdp=?', (identifiant, motdepasse))
+        curseur.execute('SELECT * FROM members WHERE username=? AND mdp=?', (username, motdepasse))
         resultat = curseur.fetchone()  # prend la première ligne trouvée, si trouvée -> resultat = True sinon False
 
         # mais si on voulait avoir toutes les lignes où on a id et mdp -> utiliser méthode fetchall()
