@@ -1,4 +1,4 @@
-from extensions import db # Importer la base de donnée créée dans le app.py
+from database import db # Importer la base de donnée créée dans le app.py
 
 class Intervenants(db.Model):
     __tablename__ = "intervenants"

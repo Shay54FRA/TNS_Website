@@ -1,5 +1,6 @@
 from flask import Flask, render_template, redirect, url_for
 import sqlite3
+from models import Projets
 
 
 # Création de l'application
@@ -11,7 +12,8 @@ def accueil():
 
 @app.route('/projets')
 def projets():
-    return render_template('Projets.html')
+    liste_projets = Projets.query.all()
+    return render_template('Projets.html', projets = liste_projets)
 
 @app.route('/clients')
 def clients():
