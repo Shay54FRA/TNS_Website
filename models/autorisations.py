@@ -1,4 +1,4 @@
-from extensions import db # Importer la base de donnée créée dans le app.py
+from database import db # Importer la base de donnée créée dans le app.py
 
 class Autorisations(db.Model):
     idIntervenant = db.Column(db.Integer, db.ForeignKey('intervenants.id'), nullable=False, primary_key = True)

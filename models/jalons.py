@@ -1,4 +1,4 @@
-from extensions import db
+from database import db
 
 class Jalons(db.Model):
     id = db.Column(db.Integer, nullable=False, primary_key = True)

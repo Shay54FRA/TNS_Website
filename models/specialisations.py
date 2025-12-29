@@ -1,4 +1,4 @@
-from extensions import db
+from database import db
 
 class Specialisations(db.Model):
     id = db.Column(db.Integer, db.ForeignKey('intervenants.id'), primary_key = True, nullable=False)
