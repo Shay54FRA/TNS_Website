@@ -1,0 +1,29 @@
+{% extends "Base.html"%}
+
+{% block title %}Projets{% endblock %}
+
+{% block projets %} class="active" {% endblock %}
+
+{% block content %} 
+    <div class="content-area">
+        <div class="welcome-section">
+            <h1>{{projet.titre}}</h1>
+            <p>{{projet.descript}}</p>
+        </div>
+        <div class="info-item">
+            <strong> Commandité par :</strong>
+            <span href="/clients/<int:projet.commanditaire>"> {{projet.commanditaire}} </span>
+        </div>
+        <div class="info-item">
+            <strong> Chef de projet :</strong>
+            <span> {{projet.chefDeProjet}} </span>
+        </div>
+        <div class="info-item">
+            <strong> Intervenants :</strong>
+            {% for intervenant in intervenants %}
+                <span href="/intervenants/<int:intervenant.id>"> {{intervenant.username}} </span>
+            {% endfor %}
+        </div>
+
+    </div>
+{% endblock %}

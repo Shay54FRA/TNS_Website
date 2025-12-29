@@ -32,11 +32,7 @@ db.init_app(app)
 
 def projet_doublon(projet):
     doublon = Projets.query.filter_by(
-        titre = projet.titre,
-        descript = projet.descript,
-        commanditaire = projet.commanditaire,
-        chefDeProjet = projet.chefDeProjet,
-        dateDebut = projet.dateDebut
+        id = projet.id
     ).first()
     if doublon:
         return True
