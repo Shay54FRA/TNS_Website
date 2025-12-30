@@ -15,7 +15,25 @@ def projets():
 
 @app.route('/clients')
 def clients():
-    return render_template('Clients.html')
+    conn = sqlite3.connect(BDD)
+    conn.row_factory = sqlite3.Row
+    cursor = conn.cursor()
+    
+    # Récupération des 2 derniers clients
+    cursor.execute("SELECT * FROM clients ORDER BY id DESC LIMIT 2")
+    liste_clients = cursor.fetchall()
+    
+    # Calcul des statistiques pour les compteurs
+    cursor.execute("SELECT COUNT(*) as total FROM clients")
+    res_total = cursor.fetchone()
+    val_total = res_total['total'] if res_total else 0
+    
+    # On considère ici que "Client Actif" est ton statut par défaut
+    cursor.execute("SELECT COUNT(*) as actifs FROM clients") 
+    val_actifs = cursor.fetchone()['actifs'] # À adapter selon ta colonne statut
+    
+    conn.close()
+    return render_template('Clients.html', clients=liste_clients, total=val_total, actifs=val_actifs)
 
 @app.route('/intervenants')
 def intervenants():
