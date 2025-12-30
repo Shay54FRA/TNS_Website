@@ -1,6 +1,6 @@
 from flask import Flask, render_template, redirect, url_for
 import sqlite3
-from models import Projets, Intervenants, Autorisations, Jalons
+from models import Projets, Intervenants, Autorisations, Jalons, Members
 
 
 # Création de l'application
@@ -21,7 +21,8 @@ def afficherProjet(projet_id):
     liste_id_intervenant = Autorisations.query.filter_by(idIntervenant = projet_id).all()
     intervenants = Intervenants.query.filter(Intervenants.id.in_(liste_id_intervenant)).all()
     jalons = Jalons.query.filter_by(idProjet = projet_id)
-    return render_template("ProfileProjet.html", projet=projet, intervenants = intervenants, jalons = jalons)
+    chefDeProjet = Members.query.filter_by( id = projet.chefDeProjet)
+    return render_template("ProfileProjet.html", projet=projet, intervenants = intervenants, jalons = jalons, chefDeProjet = chefDeProjet)
 
 @app.route('/clients')
 def clients():
