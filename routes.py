@@ -1,7 +1,7 @@
 from flask import Flask, render_template, redirect, url_for
 import sqlite3
 
-
+BDD = "database.db"
 # Création de l'application
 app = Flask(__name__)
 
