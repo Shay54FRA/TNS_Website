@@ -1,4 +1,4 @@
-from flask import Flask, render_template, redirect, url_for
+from flask import Flask, render_template, redirect, url_for, request
 import sqlite3
 from models import Projets, Intervenants, Autorisations, Jalons
 
@@ -54,12 +54,24 @@ def liste_clients_complete():
     cursor = conn.cursor()
     
     # Ici on récupère TOUS les clients 
-    cursor.execute("SELECT * FROM clients ORDER BY nom ASC")
+    cursor.execute("SELECT * FROM clients ORDER BY id DESC")
     tous_les_clients = cursor.fetchall()
     
     conn.close()
     return render_template('ListeClients.html', clients=tous_les_clients)
 
+@app.route('/delete-clients', methods=['POST'])
+def delete_clients():
+    client_ids = request.form.getlist('client_ids')
+    if client_ids:
+        conn = sqlite3.connect(BDD)
+        cursor = conn.cursor()
+        # On utilise "id" comme défini dans votre db.sql
+        placeholders = ','.join(['?'] * len(client_ids))
+        cursor.execute(f"DELETE FROM clients WHERE id IN ({placeholders})", client_ids)
+        conn.commit()
+        conn.close()
+    return redirect(url_for('liste_clients_complete'))
 
 @app.route('/intervenants')
 def intervenants():
