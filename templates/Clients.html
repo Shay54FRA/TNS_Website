@@ -1,5 +1,9 @@
 {% extends "Base.html" %}
 
+{% block clients%} class="active" {% endblock %}
+
+{% block title %}Clients{% endblock %}
+
 {% block css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='Client.css') }}">
 {% endblock %}
@@ -16,7 +20,7 @@
             <div class="header-flex-container">
                 <div class="header-flex">
                     <h2>Clients récemment enregistrés</h2>
-                    <a href="#" class="show-all">voir tous les clients</a>
+                    <a href="{{ url_for('liste_clients_complete') }}" class="show-all">voir tous les clients</a>
                 </div>
             </div>
 
