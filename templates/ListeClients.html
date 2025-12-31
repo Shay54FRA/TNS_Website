@@ -1,0 +1,54 @@
+{% extends "Base.html" %}
+
+{% block clients%} class="active" {% endblock %}
+
+{% block title %}Liste-Clients{% endblock %}
+
+{% block css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='Client.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='ListeClients.css') }}">
+{% endblock %}
+
+{% block content %} 
+<div class="content-area">
+    <div class="welcome-section list-header">
+        <div class="header-titles">
+            <h1>Annuaire des Clients</h1>
+            <p>Consultez la liste exhaustive de tous vos clients enregistrés.</p>
+        </div>
+        <a href="{{ url_for('clients') }}" class="back-link-top">← Retour à la gestion</a>
+    </div>
+
+    <div class="action-container-box">
+        <div class="full-action-bar">
+            <button class="btn-action btn-add"> Ajouter un client</button>
+            <button class="btn-action btn-delete"> Supprimer un client</button>
+            <button class="btn-action btn-edit"> Modifier le statut client</button>
+        </div>
+    </div>
+
+    <div class="main-layout full-view">
+        <div class="full-grid">
+            {% for client in clients %}
+            <div class="card">
+                <div class="card-image {{ 'bg-purple' if loop.index is odd else 'bg-green' }}"></div>
+                <div class="card-content">
+                    <div class="card-header-row">
+                        <h3>{{ client['entreprise'] }}</h3>
+                        <span class="badge">Client Actif</span>
+                    </div>
+                    <p class="contact-name">{{ client['prenom'] }} {{ client['nom'] }}</p>
+                    <div class="card-footer">
+                        <span class="client-email">{{ client['email'] }}</span>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p>Aucun client n'est enregistré pour le moment.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

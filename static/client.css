@@ -1,0 +1,209 @@
+/* --- Variables de Design --- */
+:root {
+    --text-dark: #1a2b3c;
+    --text-light: #64748b;
+    --accent-blue: #00bcd4;
+    --bg-card: #ffffff;
+    --bg-green-soft: #dcfce7;
+}
+
+/* --- Structure Globale (Layout) --- */
+.main-layout {
+    display: flex;
+    gap: 40px; 
+    align-items: stretch; /* Essentiel pour que les deux colonnes aient la même hauteur */
+    margin-top: 25px;
+}
+
+/* Colonne de gauche */
+.content-left {
+    flex: 0 0 790px; 
+}
+
+/* --- Header --- */
+.header-flex-container {
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+.header-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+}
+
+.header-flex h2 {
+    font-size: 16px;
+    color: var(--text-light);
+    font-weight: 600;
+    margin: 0;
+}
+
+.show-all {
+    color: var(--accent-blue);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* --- Grille des Cartes --- */
+.cards-container {
+    display: flex;
+    gap: 30px;
+}
+
+.card {
+    background: var(--bg-card);
+    border-radius: 20px;
+    width: 380px; 
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 0 !important;
+    border: 1px solid #f1f5f9;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.03);
+    transition: transform 0.2s ease;
+}
+
+.card:hover { transform: translateY(-5px); }
+
+.card-image {
+    height: 172px;
+    width: 100%;
+    display: block;
+}
+
+.bg-purple { background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%); }
+.bg-green { background-color: var(--bg-green-soft); }
+
+.card-content {
+    padding: 24px;
+    background: white;
+}
+
+.card-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+.card-content h3 {
+    font-size: 19px;
+    font-weight: 700;
+    margin: 0;
+    color: var(--text-dark);
+}
+
+.badge {
+    background-color: #e0f7f9;
+    color: var(--accent-blue);
+    padding: 4px 12px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.contact-name {
+    font-size: 15px;
+    color: var(--text-light);
+    margin: 0 0 18px 0;
+}
+
+.card-footer {
+    display: flex;
+    align-items: center;
+    border-top: 1px solid #f1f5f9;
+    padding-top: 16px;
+}
+
+.client-email {
+    font-size: 13px;
+    color: #94a3b8;
+}
+
+/* --- Zone du bas --- */
+.bottom-section {
+    margin-top: 30px;
+    width: 100%;
+    background: white;
+    border-radius: 24px;
+    padding: 40px;
+    border: 2px dashed #e2e8f0;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+/* --- Sidebar Droite (Gestion + Stats) --- */
+.sidebar-right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding-top: 41px; 
+    /* Correction de l'alignement : pousse les stats tout en bas */
+    justify-content: space-between; 
+}
+
+.action-card {
+    background: white;
+    padding: 24px; /* Ajout d'un padding */
+    border-radius: 20px; /* Ajout d'un coin arrondi */
+    border: 1px solid #f1f5f9;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.02);
+    display: flex;
+    flex-direction: column;
+}
+
+.action-card h3 {
+    margin-top: 0;
+    font-size: 18px;
+    margin-bottom: 20px;
+}
+
+.btn-action {
+    width: 100%;
+    padding: 14px;
+    border-radius: 12px;
+    border: none;
+    font-weight: 700;
+    cursor: pointer;
+    margin-bottom: 12px;
+    transition: 0.2s;
+}
+
+.btn-add { background: #ecfeff; color: #0891b2; }
+.btn-delete { background: #fff1f2; color: #e11d48; }
+.btn-edit { background: #f0fdf4; color: #16a34a; }
+
+.btn-action:hover { opacity: 0.8; }
+
+.separator {
+    height: 1px;
+    background: #f1f5f9;
+    margin: 10px 0;
+}
+
+.sidebar-info {
+    margin-top: 10px;
+    font-size: 12px;
+    color: #94a3b8;
+    line-height: 1.5;
+}
+
+/* Stats : Alignées avec le bas de la zone Projets */
+.stats-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.stat-box {
+    background: white;
+    padding: 20px;
+    border-radius: 20px;
+    border: 1px solid #f1f5f9;
+    text-align: center;
+}
+
+.stat-number { display: block; font-size: 24px; font-weight: 800; color: #1a2b3c; }
+.stat-text { font-size: 11px; text-transform: uppercase; color: #94a3b8; font-weight: 600; }
