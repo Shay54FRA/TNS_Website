@@ -45,6 +45,22 @@ def clients():
     conn.close()
     return render_template('Clients.html', clients=liste_clients, total=val_total, actifs=val_actifs)
 
+#Route vers liste-clients
+
+@app.route('/liste-clients')
+def liste_clients_complete():
+    conn = sqlite3.connect(BDD)
+    conn.row_factory = sqlite3.Row
+    cursor = conn.cursor()
+    
+    # Ici on récupère TOUS les clients 
+    cursor.execute("SELECT * FROM clients ORDER BY nom ASC")
+    tous_les_clients = cursor.fetchall()
+    
+    conn.close()
+    return render_template('ListeClients.html', clients=tous_les_clients)
+
+
 @app.route('/intervenants')
 def intervenants():
     return render_template('Intervenants.html')
