@@ -1,8 +1,8 @@
-from flask import Flask, render_template, redirect, url_for
+from flask import Flask, render_template, redirect, url_for, request
 import sqlite3
 from models import Projets, Intervenants, Autorisations, Jalons, Members
 
-
+BDD = "database.db"
 # Création de l'application
 app = Flask(__name__)
 
@@ -28,7 +28,53 @@ def afficherProjet(projet_id):
 
 @app.route('/clients')
 def clients():
-    return render_template('Clients.html')
+    conn = sqlite3.connect(BDD)
+    conn.row_factory = sqlite3.Row
+    cursor = conn.cursor()
+    
+    # Récupération des 2 derniers clients
+    cursor.execute("SELECT * FROM clients ORDER BY id DESC LIMIT 2")
+    liste_clients = cursor.fetchall()
+    
+    # Calcul des statistiques pour les compteurs
+    cursor.execute("SELECT COUNT(*) as total FROM clients")
+    res_total = cursor.fetchone()
+    val_total = res_total['total'] if res_total else 0
+    
+    # On considère ici que "Client Actif" est ton statut par défaut
+    cursor.execute("SELECT COUNT(*) as actifs FROM clients") 
+    val_actifs = cursor.fetchone()['actifs'] # À adapter selon ta colonne statut
+    
+    conn.close()
+    return render_template('Clients.html', clients=liste_clients, total=val_total, actifs=val_actifs)
+
+#Route vers liste-clients
+
+@app.route('/liste-clients')
+def liste_clients_complete():
+    conn = sqlite3.connect(BDD)
+    conn.row_factory = sqlite3.Row
+    cursor = conn.cursor()
+    
+    # Ici on récupère TOUS les clients 
+    cursor.execute("SELECT * FROM clients ORDER BY id DESC")
+    tous_les_clients = cursor.fetchall()
+    
+    conn.close()
+    return render_template('ListeClients.html', clients=tous_les_clients)
+
+@app.route('/delete-clients', methods=['POST'])
+def delete_clients():
+    client_ids = request.form.getlist('client_ids')
+    if client_ids:
+        conn = sqlite3.connect(BDD)
+        cursor = conn.cursor()
+        # On utilise "id" comme défini dans votre db.sql
+        placeholders = ','.join(['?'] * len(client_ids))
+        cursor.execute(f"DELETE FROM clients WHERE id IN ({placeholders})", client_ids)
+        conn.commit()
+        conn.close()
+    return redirect(url_for('liste_clients_complete'))
 
 @app.route('/intervenants')
 def intervenants():

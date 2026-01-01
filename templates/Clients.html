@@ -1,9 +1,78 @@
-{% extends "Base.html"%}
+{% extends "Base.html" %}
 
 {% block clients%} class="active" {% endblock %}
 
 {% block title %}Clients{% endblock %}
 
+{% block css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='Client.css') }}">
+{% endblock %}
+
 {% block content %} 
-    Insérer ici le code spécifique à la page clients
+<div class="content-area">
+    <div class="welcome-section">
+        <h1>Gestion des Clients</h1>
+        <p>Gérez vos clients efficacement depuis cet espace.</p>
+    </div>
+
+    <div class="main-layout">
+        <div class="content-left">
+            <div class="header-flex-container">
+                <div class="header-flex">
+                    <h2>Clients récemment enregistrés</h2>
+                    <a href="{{ url_for('liste_clients_complete') }}" class="show-all">voir tous les clients</a>
+                </div>
+            </div>
+
+            <div class="cards-row">
+                <div class="cards-container">
+                    {% for client in clients %}
+                    <div class="card">
+                        <div class="card-image {{ 'bg-purple' if loop.index is odd else 'bg-green' }}"></div>
+                        <div class="card-content">
+                            <div class="card-header-row">
+                                <h3>{{ client['entreprise'] }}</h3>
+                                <span class="badge">Client Actif</span>
+                            </div>
+                            <p class="contact-name">{{ client['prenom'] }} {{ client['nom'] }}</p>
+                            <div class="card-footer">
+                                <span class="client-email">{{ client['email'] }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="bottom-section">
+                <div class="placeholder-content">
+                    <p>Projets récents & Tâches à venir</p>
+                    <span>Cet espace se remplira automatiquement avec vos données projets.</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="sidebar-right">
+            <div class="action-card">
+                <h3>Gestion</h3>
+                <button class="btn-action btn-add">➕ Ajouter un client</button>
+                <button class="btn-action btn-delete">🗑️ Supprimer un client</button>
+                <button class="btn-action btn-edit">📝 Modifier le statut client</button>
+                <div class="separator"></div>
+                <p class="sidebar-info">Sélectionnez un client pour modifier ses informations ou voir ses projets liés.</p>
+            </div>
+
+            <div class="stats-container">
+                <div class="stat-box">
+                    <span class="stat-number">{{ actifs }}</span>
+                    <span class="stat-text">Clients actifs</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-number">{{ total }}</span>
+                    <span class="stat-text">Total des clients</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}

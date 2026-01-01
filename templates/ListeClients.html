@@ -1,0 +1,120 @@
+{% extends "Base.html" %}
+
+{% block clients%} class="active" {% endblock %}
+
+{% block title %}Liste-Clients{% endblock %}
+
+{% block css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='Client.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='ListeClients.css') }}">
+{% endblock %}
+
+{% block content %} 
+<div class="content-area">
+    <div class="welcome-section list-header">
+        <div class="header-titles">
+            <h1>Annuaire des Clients</h1>
+            <p>Consultez la liste exhaustive de tous vos clients enregistrés.</p>
+        </div>
+        <a href="{{ url_for('clients') }}" class="back-link-top">← Retour à la gestion</a>
+    </div>
+
+    <div class="full-action-bar">
+        <button type="button" class="btn-action btn-add"> Ajouter un client</button>
+        <button type="button" class="btn-action btn-delete" onclick="toggleDeleteMode()"> Supprimer un client</button>
+        <button type="button" class="btn-action btn-edit"> Modifier le statut client</button>
+    </div>
+
+    <div class="sort-section">
+        <div class="sort-container">
+            <label for="clientSort">Trier par :</label>
+            <select id="clientSort" onchange="sortClients()">
+                <option value="id-desc" selected>Plus récent au plus vieux</option>
+                <option value="id-asc">Plus vieux au plus récent</option>
+                <option value="alpha-asc">Ordre alphabétique (A-Z)</option>
+                <option value="alpha-desc">Ordre alphabétique (Z-A)</option>
+            </select>
+        </div>
+    </div>
+
+    <form id="deleteForm" action="/delete-clients" method="POST">
+        <div class="main-layout full-view">
+            <div class="full-grid" id="clientGrid">
+                {% for client in clients %}
+                <div class="card client-card" data-id="{{ client['id'] }}" data-name="{{ client['entreprise'] }}">
+                    <div class="card-image {{ 'bg-purple' if loop.index is odd else 'bg-green' }}"></div>
+                    <div class="card-content">
+                        <div class="card-header-row">
+                            <h3>{{ client['entreprise'] }}</h3>
+                            <span class="badge">Client Actif</span>
+                        </div>
+                        <p class="contact-name">{{ client['prenom'] }} {{ client['nom'] }}</p>
+                        <div class="card-footer">
+                            <span class="client-email">{{ client['email'] }}</span>
+                            <div class="selection-wrapper">
+                                <input type="checkbox" name="client_ids" value="{{ client['id'] }}" class="delete-checkbox" onchange="updateCounter()">
+                                <div class="custom-checkbox"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <p>Aucun client n'est enregistré pour le moment.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div id="deletePopup" class="delete-popup">
+            <p>Nombre de clients sélectionnés : <span id="selectedCount">0</span></p>
+            <div class="popup-buttons">
+                <button type="button" class="btn-popup-cancel" onclick="toggleDeleteMode()">Annuler</button>
+                <button type="submit" class="btn-popup-confirm">Confirmer la suppression</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+function toggleDeleteMode() {
+    const contentArea = document.querySelector('.content-area');
+    const popup = document.getElementById('deletePopup');
+    const checkboxes = document.querySelectorAll('.delete-checkbox');
+    
+    contentArea.classList.toggle('delete-mode');
+    
+    if (contentArea.classList.contains('delete-mode')) {
+        popup.classList.add('visible');
+        updateCounter();
+    } else {
+        popup.classList.remove('visible');
+        checkboxes.forEach(cb => cb.checked = false);
+        updateCounter();
+    }
+}
+
+function updateCounter() {
+    const count = document.querySelectorAll('.delete-checkbox:checked').length;
+    const selectedCountSpan = document.getElementById('selectedCount');
+    if (selectedCountSpan) selectedCountSpan.innerText = count;
+}
+
+function sortClients() {
+    const grid = document.getElementById('clientGrid');
+    const cards = Array.from(grid.getElementsByClassName('client-card'));
+    const sortValue = document.getElementById('clientSort').value;
+
+    cards.sort((a, b) => {
+        switch (sortValue) {
+            case 'id-desc': return parseInt(b.dataset.id) - parseInt(a.dataset.id);
+            case 'id-asc': return parseInt(a.dataset.id) - parseInt(b.dataset.id);
+            case 'alpha-asc': return a.dataset.name.toLowerCase().localeCompare(b.dataset.name.toLowerCase());
+            case 'alpha-desc': return b.dataset.name.toLowerCase().localeCompare(a.dataset.name.toLowerCase());
+            default: return 0;
+        }
+    });
+    cards.forEach(card => grid.appendChild(card));
+}
+</script>
+{% endblock %}
