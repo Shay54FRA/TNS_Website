@@ -18,11 +18,13 @@ def projets():
 @app.route("/projets/<int:projet_id>")
 def afficherProjet(projet_id):
     projet = Projets.query.filter_by(id = projet_id).first()
-    liste_id_intervenant = Autorisations.query.filter_by(idIntervenant = projet_id).all()
-    intervenants = Intervenants.query.filter(Intervenants.id.in_(liste_id_intervenant)).all()
+    liste_auto = Autorisations.query.filter_by(idProjet = projet_id).all()
+    liste_intervenants = []
+    for autorisation in liste_auto:
+        liste_intervenants.append(autorisation.intervenant)
     jalons = Jalons.query.filter_by(idProjet = projet_id)
     chefDeProjet = Members.query.filter_by( id = projet.chefDeProjet)
-    return render_template("ProfileProjet.html", projet=projet, intervenants = intervenants, jalons = jalons, chefDeProjet = chefDeProjet)
+    return render_template("ProfileProjet.html", projet=projet, intervenants = liste_intervenants, jalons = jalons, chefDeProjet = chefDeProjet)
 
 @app.route('/clients')
 def clients():

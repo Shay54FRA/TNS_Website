@@ -1,7 +1,6 @@
 from database import db # Importer la base de donnée créée dans le app.py
 
 class Intervenants(db.Model):
-    __tablename__ = "intervenants"
     id = db.Column(db.Integer, nullable=False, primary_key=True)
     username = db.Column(db.String(40), unique=True, nullable=False)
     mdp = db.Column(db.String(128), nullable=False)

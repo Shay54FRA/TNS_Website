@@ -30,14 +30,6 @@ init_db()
 
 db.init_app(app)
 
-def doublon(objet, classe):
-    doublon = classe.query.filter_by(
-        id = objet.id
-    ).first()
-    if doublon:
-        return True
-    return False
-
 with app.app_context():
     db.create_all()
 
@@ -64,13 +56,62 @@ with app.app_context():
         ("Morel", "Eva", "e.morel@homestyler.fr", "0733445566", "HomeStyler")
     ]
 
-    members_to_add = [
-        ("admin", "1234"),
+    members_data = [
+        ("admin", "1234", None, None, None, None, "admin"),
         ("NathNath", "1234", "Lefebvre", "Nathan", "nathan.lefebvre@telecomnancy.net", "0611317475", "Président"),
         ("GregZeRatz", "1234", "Durin", "Grégoire", "gregoire.durin@telecomnancy.net", "0607080910", "Membre"),
         ("CamChaude", "1234", "Chaumont", "Camille", "camille.chaumont@telecomnancy.net", "0769696969", "Trésorier"),
-        ("Malox", "1234", "Lattuada", "Aimé", "aimé.lattuada@telecomnancy.net", "0678910110", "Membret")
+        ("Malox", "1234", "Lattuada", "Aimé", "aimé.lattuada@telecomnancy.net", "0678910110", "Membre")
     ]
+
+    intervenants_data = [
+        ("JeanMi_Dev", "pass_jm92", "Morel", "Jean-Michel", "jm.morel@freelance.it", True),
+        ("Sarah_Creative", "art_design7", "Belkacem", "Sarah", "s.belkacem@studio-pixel.fr", True),
+        ("Kevin_Data", "sql_master_1", "Lemoine", "Kevin", "k.lemoine@data-consult.com", False),
+        ("Emma_Redac", "pen_paper_22", "Rousseau", "Emma", "e.rousseau@copywriting.fr", True),
+        ("Nico_SysAdmin", "linux_root_0", "Girard", "Nicolas", "n.girard@ops-services.net", True),
+        ("Clara_UX", "user_first_4", "Martinez", "Clara", "c.martinez@ux-design.es", True),
+        ("Antoine_Sec", "cyber_shield", "Lefebvre", "Antoine", "a.lefebvre@security-audit.io", False),
+        ("Julie_Fullstack", "js_python_99", "Fontaine", "Julie", "j.fontaine@code-lab.be", True),
+        ("Damien_Mobile", "swift_kotlin", "Dubois", "Damien", "d.dubois@app-mobile.ch", True),
+        ("Sonia_SEO", "rank_top_1", "Traore", "Sonia", "s.traore@web-marketing.fr", True)
+    ]
+
+    projets_data = [
+        ("Test", "Juste un test", 1, 1),
+        ("Pas un test", "Tout sauf un test", 1, 2),
+        ("Projet pas pour moi", "On délègue le travail", 3, 4)
+    ]
+
+    if Intervenants.query.count() == 0:
+        for username, mdp, nom, prenom, email, dispo in intervenants_data:
+            nouveau_inter = Intervenants(
+                username=username,
+                mdp=mdp,
+                nom=nom,
+                prenom=prenom,
+                email=email,
+                disponible=dispo
+            )
+            db.session.add(nouveau_inter)
+        
+        db.session.commit()
+    
+    if Members.query.count() == 0:
+        for username, mdp, nom, prenom, email, tel, statut in members_data:
+            nouveau_member = Members(
+                username=username,
+                mdp=mdp,
+                nom=nom,
+                prenom=prenom,
+                email=email,
+                tel=tel,
+                statut=statut
+            )
+            db.session.add(nouveau_member)
+        
+        db.session.commit()
+
     if Clients.query.count() == 0:
         for nom, prenom, email, tel, entreprise in clients_data:
             nouveau_client = Clients(
@@ -84,12 +125,18 @@ with app.app_context():
         
         db.session.commit()
 
-    projets_to_add = [Projets(id = 1, titre = "Test", descript = "c'est vraiment un test", commanditaire = 1, chefDeProjet = 1)]
-    members_to_add = [Members(id = 1, username = "admin", mdp = "1234")]
-    for projet in projets_to_add:
-        if not doublon(projet, Projets):
-            db.session.add(projet)
-            db.session.commit()
+    if Projets.query.count() < len(projets_data):
+        for titre, descript, chefDeProjet, commanditaire in projets_data:
+            nouveau_projet = Projets(
+                titre=titre,
+                descript=descript,
+                chefDeProjet=chefDeProjet,
+                commanditaire=commanditaire
+            )
+            db.session.add(nouveau_projet)
+        
+        db.session.commit()
+    
 
 # BASE DE DONNEES (reste ici car utilisé par la fonction connexion)
 BDD = "database.db"

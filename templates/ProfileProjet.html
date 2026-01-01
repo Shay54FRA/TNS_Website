@@ -12,11 +12,11 @@
         </div>
         <div class="info-item">
             <strong> Commandité par :</strong>
-            <span href="/clients/<int:projet.commanditaire>"> {{projet.commanditaire}} </span>
+            <span href="/clients/<int:projet.commanditaire>"> {{projet.client.nom}} {{projet.client.prenom}} </span>
         </div>
         <div class="info-item">
             <strong> Chef de projet :</strong>
-            <span href="/members/<int:projet.chefDeProjet>"> {{projet.username}} </span>
+            <span href="/members/<int:projet.chefDeProjet>"> {{projet.chefDeProj.username}} </span>
         </div>
         <div class="info-item">
             <strong> Intervenants :</strong>
