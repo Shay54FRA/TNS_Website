@@ -54,9 +54,13 @@ body {
     align-items: center;
     gap: 12px;
     margin-bottom: 50px;
+    padding-bottom: 20px; /* Espace entre le logo et la barre */
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2); /* LA BARRE SOUS LE LOGO */
     font-size: 1.5rem;
     font-weight: 700;
 }
+
+
 
 .sidebar-nav ul {
     list-style: none;
@@ -88,11 +92,13 @@ body {
     font-size: 1.2rem;
 }
 
+
 .sidebar-footer {
     margin-top: auto;
     border-top: 1px solid rgba(255,255,255,0.1);
     padding-top: 20px;
 }
+
 
 .sidebar-footer a {
     color: rgba(255,255,255,0.6);

@@ -12,7 +12,9 @@
         <aside class="sidebar">
             <div class="sidebar-header">
                 <div class="logo-icon">
-                    <img src="{{ url_for('static', filename='img/logo TNS.ico') }}" alt="Logo TNS">
+                    <a href="{{url_for('accueil')}}">
+                        <img src="{{ url_for('static', filename='img/logo TNS.ico') }}" alt="Logo TNS">
+                    </a>
                 </div>
             </div>
 
@@ -27,9 +29,7 @@
             </nav>
 
             <div class="sidebar-footer">
-                <div class="sidebar-footer">
-                    <a href="{{ url_for('deconnexion') }}">Se déconnecter</a>
-                </div>
+                <a href="{{ url_for('deconnexion') }}">Se déconnecter</a>
             </div>
         </aside>
 
@@ -43,7 +43,9 @@
                         <span class="name">Utilisateur</span>
                         <span class="role">Admin</span>
                     </div>
-                    <img src="https://ui-avatars.com/api/?name=User+Name&background=random" alt="Avatar">
+                    <a href="{{url_for('user')}}" {%block user %} {% endblock %}>
+                        <img src="https://ui-avatars.com/api/?name=User+Name&background=random" alt="Avatar">
+                    </a>
                 </div>
             </header>
             {% block content %}

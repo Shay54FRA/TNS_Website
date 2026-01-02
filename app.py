@@ -1,4 +1,5 @@
-from flask import render_template, request
+from flask import render_template, request, session, redirect, url_for
+# from extensions import db
 from database import db
 from routes import app # importation de l'application
 import sqlite3
@@ -77,7 +78,17 @@ def connexion():
         connexion_db.close()
         
         if resultat:
-            return render_template('Accueil.html')  # si tout est bon on va sur la page d'accueil
+            # ON ENREGISTRE LES INFOS DANS LA SESSION
+            session['username'] = resultat[1] 
+
+        # On récupère le prénom qui est en 5ème position (index 4)
+            # On vérifie si resultat[4] n'est pas None
+            if resultat[4]:
+                session['prenom'] = resultat[4]
+            else:
+                session['prenom'] = resultat[1] # Par défaut, on prend l'username
+
+            return render_template('Accueil.html',prenom=session['prenom'])  # si tout est bon on va sur la page d'accueil
         
         else:
             error = 'Identifiant ou mot de passe incorrect.'
