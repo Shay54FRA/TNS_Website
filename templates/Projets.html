@@ -4,19 +4,38 @@
 
 {% block projets%} class="active" {% endblock %}
 
+{% block css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='Projets.css') }}">
+{% endblock %}
+
 {% block content %} 
     <div class="content-area">
         <div class="welcome-section">
             <h1> Projets </h1>
             <p> Voici la liste des projets en cours </p>
         </div>
-        <div class="grid-projets">
+        <div class="project-grid">
         {% for projet in projets %}
-            <a href="/projets/{{ projet.id }}" class="projet-card-link">
-                <div class="projet-card">
-                    <h3>{{ projet.titre }}</h3>
-                    <p>{{ projet.descript }}</p>
-                    <span class="btn-access">Accéder au projet →</span>
+            <a href="{{ url_for('afficherProjet', projet_id=projet.id) }}" class="project-card">
+                <div class="card-header">
+                    <span class="status-badge {{ 'active' if not projet.dateFin else 'completed' }}">
+                        {{ "En cours" if not projet.dateFin else "Terminé" }}
+                    </span>
+                    <span class="project-id">#{{ projet.id }}</span>
+                </div>
+
+                <div class="card-content">
+                    <h3 class="project-title">{{ projet.titre }}</h3>
+                    <p class="project-client">Client : <strong>{{ projet.client.entreprise }}</strong></p>
+                    <p class="project-desc">
+                        {{ projet.descript | truncate(100) if projet.descript else "Aucune description fournie." }}
+                    </p>
+                </div>
+
+                <div class="card-footer">
+                    <div class="date-info">
+                        <small>Début : {{ projet.dateDebut.strftime('%d/%m/%Y') }}</small>
+                    </div>
                 </div>
             </a>
         {% endfor %}
