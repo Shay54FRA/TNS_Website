@@ -34,7 +34,7 @@
                 <details> 
                     <summary> {{jalon.titre}} </summary>
                     <p> {{jalon.descript}} </p>
-                    <p> Créateur : <a href="/members/<int:jalon.idCreateur>">{{jalon.username}}</a></p>
+                    <p> Créateur : <a href="/members/<int:jalon.idCreateur>">{{jalon.member.username}}</a></p>
                 </details>
             {% endfor %}
         </div>

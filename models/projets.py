@@ -11,3 +11,4 @@ class Projets(db.Model):
     dateFin = db.Column(db.Date)
     autorisations = db.relationship('Autorisations', backref='projet', lazy=True)
     jalons = db.relationship('Jalons', backref='projet', lazy=True)
+    domaines = db.relationship('Domaines', backref='projet', lazy=True)

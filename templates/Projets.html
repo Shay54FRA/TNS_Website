@@ -11,7 +11,12 @@
 {% block content %} 
     <div class="content-area">
         <div class="welcome-section">
-            <h1> Projets </h1>
+            <div class="header-actions">
+                <h1> Projets </h1>
+                <a href="{{ url_for('creer_projet') }}" class="btn-create">
+                    <span class="icon">+</span> Nouveau Projet
+                </a>
+            </div>
             <p> Voici la liste des projets en cours </p>
         </div>
         <div class="project-grid">
@@ -37,8 +42,8 @@
                         <small>Début : {{ projet.dateDebut.strftime('%d/%m/%Y') }}</small>
                     </div>
                 </div>
-            </a>
+                </a>
         {% endfor %}
-        </div>  
+        </div>
     </div>
 {% endblock %}

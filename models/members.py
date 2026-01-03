@@ -10,4 +10,4 @@ class Members(db.Model):
     tel = db.Column(db.String(10))
     statut = db.Column(db.String(20))
     projets = db.relationship('Projets', backref='chefDeProj', lazy=True)
-    jalons = db.relationship('Jalons', backref='members', lazy=True)
+    jalons = db.relationship('Jalons', backref='member', lazy=True)
