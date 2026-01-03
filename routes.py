@@ -22,9 +22,8 @@ def afficherProjet(projet_id):
     liste_intervenants = []
     for autorisation in liste_auto:
         liste_intervenants.append(autorisation.intervenant)
-    jalons = Jalons.query.filter_by(idProjet = projet_id)
     chefDeProjet = Members.query.filter_by( id = projet.chefDeProjet)
-    return render_template("ProfileProjet.html", projet=projet, intervenants = liste_intervenants, jalons = jalons, chefDeProjet = chefDeProjet)
+    return render_template("ProfileProjet.html", projet=projet, intervenants = liste_intervenants, chefDeProjet = chefDeProjet)
 
 @app.route('/clients')
 def clients():

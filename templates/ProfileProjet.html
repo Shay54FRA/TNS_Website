@@ -30,7 +30,7 @@
         </div>
         <div class="info-item">
             <strong> Jalons :</strong>
-            {% for jalon in jalons %}
+            {% for jalon in projet.jalons %}
                 <details> 
                     <summary> {{jalon.titre}} </summary>
                     <p> {{jalon.descript}} </p>

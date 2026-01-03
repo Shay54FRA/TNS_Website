@@ -8,5 +8,5 @@ class Intervenants(db.Model):
     prenom = db.Column(db.String(60))
     email = db.Column(db.String(120))
     disponible = db.Column(db.Boolean)
-    autorisations = db.relationship('Autorisations', backref='intervenants', lazy=True)
-    specialisations = db.relationship('Specialisations', backref='intervenants', lazy=True)
+    autorisations = db.relationship('Autorisations', backref='intervenant', lazy=True)
+    specialisations = db.relationship('Specialisations', backref='intervenant', lazy=True)

@@ -83,6 +83,18 @@ with app.app_context():
         ("Projet pas pour moi", "On délègue le travail", 3, 4)
     ]
 
+    jalons_data = [
+        (1,"Jalon numéro 1", "Correspond au 1er Jalon du 1er projet", True, 1, 2),
+        (2,"Jalon numéro 2", "Correspond au 2eme jalon du 1er projet", False, 1, 2),
+        (1,"Jalon numéro 1", "Correspond au 1er jalon du 2eme projet", False, 2, 4)
+    ]
+
+    autorisations_data = [
+        (1,1),
+        (1,2),
+        (2,1)
+    ]
+
     if Intervenants.query.count() == 0:
         for username, mdp, nom, prenom, email, dispo in intervenants_data:
             nouveau_inter = Intervenants(
@@ -125,7 +137,7 @@ with app.app_context():
         
         db.session.commit()
 
-    if Projets.query.count() < len(projets_data):
+    if Projets.query.count() == 0:
         for titre, descript, chefDeProjet, commanditaire in projets_data:
             nouveau_projet = Projets(
                 titre=titre,
@@ -137,6 +149,30 @@ with app.app_context():
         
         db.session.commit()
     
+    if Jalons.query.count() == 0:
+        for id, titre, descript, validation, idProjet, idCreateur in jalons_data:
+            nouveau_jalon = Jalons(
+                id=id,
+                titre=titre,
+                descript=descript,
+                validation=validation,
+                idProjet=idProjet,
+                idCreateur=idCreateur
+            )
+            db.session.add(nouveau_jalon)
+        
+        db.session.commit()
+
+    if Autorisations.query.count() == 0:
+        for idIntervenant, idProjet in autorisations_data:
+            nouvelle_autorisation = Autorisations(
+                idIntervenant=idIntervenant,
+                idProjet=idProjet
+            )
+            db.session.add(nouvelle_autorisation)
+        
+        db.session.commit()
+
 
 # BASE DE DONNEES (reste ici car utilisé par la fonction connexion)
 BDD = "database.db"
