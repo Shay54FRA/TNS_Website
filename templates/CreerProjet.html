@@ -12,11 +12,11 @@
 <div class="content-area">
     <div class="form-container">
         <div class="form-header">
-            <h1>Créer un nouveau projet</h1>
+            <h1>{{ "Modifier le projet" if edit_mode else "Créer un nouveau projet" }}</h1>
             <p>Remplissez les informations ci-dessous pour initialiser le projet</p>
         </div>
 
-        <form method="POST" action="{{ url_for('creer_projet') }}" class="styled-form">
+        <form method="POST" action="" class="styled-form">
             {{ form.hidden_tag() }} <fieldset>
                 <legend>Informations Générales</legend>
                 
@@ -86,7 +86,7 @@
 
             <div class="form-actions">
                 <a href="{{ url_for('projets') }}" class="btn-cancel">Annuler</a>
-                <a href="{{ url_for('projets') }}">{{ form.submit(class="btn-submit") }}</a>
+                <a href="{{ url_for('projets') }}">{{ form.submit(value="Enregistrer les modifications" if edit_mode else "Créer le projet", class="btn-submit") }}</a>
             </div>
         </form>
     </div>

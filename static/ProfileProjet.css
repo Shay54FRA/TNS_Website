@@ -1,0 +1,207 @@
+:root {
+    --primary: #4361ee;
+    --text-dark: #2b2d42;
+    --text-light: #8d99ae;
+    --bg-light: #f8f9fa;
+    --white: #ffffff;
+    --border: #e0e0e0;
+}
+
+.content-area {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 0 20px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Navigation haute */
+.top-navigation {
+    margin-bottom: 20px;
+}
+
+.btn-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-light);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: color 0.2s ease;
+}
+
+.btn-back:hover {
+    color: var(--primary);
+}
+
+.btn-back .icon {
+    font-size: 1.2rem;
+}
+
+/* Badge ID dans le titre */
+.id-tag {
+    font-size: 1rem;
+    color: var(--text-light);
+    font-weight: normal;
+    background: #f1f3f5;
+    padding: 2px 10px;
+    border-radius: 6px;
+    vertical-align: middle;
+}
+
+/* Header de la page */
+.welcome-section {
+    background: var(--white);
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    margin-bottom: 30px;
+}
+
+.welcome-section h1 {
+    color: var(--text-dark);
+    margin: 0 0 10px 0;
+    font-size: 2rem;
+}
+
+.welcome-section p {
+    color: var(--text-light);
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* Grille d'informations */
+.info-item {
+    background: var(--white);
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 15px;
+    border: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.info-item strong {
+    color: var(--primary);
+    min-width: 180px;
+    font-weight: 600;
+}
+
+/* Style des tags (Intervenants/Liens) */
+.info-item a, .info-item span:not(strong) {
+    background: #f1f3f5;
+    padding: 5px 12px;
+    border-radius: 20px;
+    text-decoration: none;
+    color: var(--text-dark);
+    font-size: 0.9rem;
+    transition: all 0.2s;
+}
+
+.info-item a:hover {
+    background: var(--primary);
+    color: white;
+}
+
+/* Jalons (Details/Summary) */
+details {
+    width: 100%;
+    margin-top: 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+summary {
+    padding: 12px;
+    background: #f8f9fa;
+    cursor: pointer;
+    font-weight: 600;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+}
+
+summary::after {
+    content: '▼';
+    font-size: 0.8rem;
+    color: var(--primary);
+}
+
+details[open] summary::after {
+    content: '▲';
+}
+
+details p {
+    padding: 15px;
+    margin: 0;
+    background: white;
+    border-top: 1px solid var(--border);
+}
+
+/* Style pour le badge de retard */
+.late {
+    background-color: #ef4444; /* Rouge vif moderne */
+    color: #ffffff;
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: 10px;
+    box-shadow: 0 2px 4px rgba(239, 68, 68, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Bouton Modifier */
+.btn-edit {
+    display: inline-block;
+    margin-top: 30px;
+    background-color: var(--primary);
+    color: white !important;
+    text-decoration: none;
+    padding: 12px 25px;
+    border-radius: 8px;
+    font-weight: bold;
+    transition: transform 0.2s, background 0.2s;
+    box-shadow: 0 4px 6px rgba(67, 97, 238, 0.2);
+}
+
+.btn-edit:hover {
+    background-color: #3f37c9;
+    transform: translateY(-2px);
+}
+
+.danger-zone {
+    margin-top: 50px;
+    padding: 20px;
+    border: 1px solid #ebccd1;
+    border-radius: 12px;
+    background-color: #fcf2f2;
+}
+
+.danger-zone h3 {
+    color: #a94442;
+    margin-top: 0;
+}
+
+.btn-delete {
+    background-color: #e63946;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+.btn-delete:hover {
+    background-color: #c1121f;
+}
