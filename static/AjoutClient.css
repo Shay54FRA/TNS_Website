@@ -1,8 +1,6 @@
-/* ==========================================================================
-   FENÊTRE MODALE (AJOUT CLIENT)
-   ========================================================================== */
 
-/* L'arrière-plan qui couvre tout l'écran */
+/* FENÊTRE MODALE (AJOUT CLIENT) */
+
 .modal {
     display: none; /* Masqué par défaut */
     position: fixed;

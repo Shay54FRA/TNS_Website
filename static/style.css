@@ -189,7 +189,7 @@ body {
 .card {
     background: var(--white);
     border-radius: 12px;
-    padding: 25px;
+    padding: 25px; 
     box-shadow: var(--shadow-sm);
     border: 1px solid var(--border-color);
     transition: transform 0.2s, box-shadow 0.2s;
