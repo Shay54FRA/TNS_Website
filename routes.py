@@ -1,7 +1,7 @@
 from flask import Flask, render_template, redirect, url_for, request, flash
 import sqlite3
 from models import Projets, Intervenants, Autorisations, Jalons, Members, Clients, Domaines
-from forms import NouveauProjetForm
+from forms import NouveauProjetForm, JalonForm
 from database import db
 from datetime import date
 
@@ -22,6 +22,36 @@ def projets():
 def afficherProjet(projet_id):
     projet = Projets.query.filter_by(id = projet_id).first()
     return render_template("ProfileProjet.html", projet=projet, date=date.today())
+
+@app.route('/projet/<int:projet_id>/jalon', methods=['GET', 'POST'])
+@app.route('/projet/<int:projet_id>/jalon/<int:jalon_id>', methods=['GET', 'POST'])
+def gestion_jalon(projet_id, jalon_id=None):
+    projet = Projets.query.get_or_404(projet_id)
+    jalon = Jalons.query.get((jalon_id, projet_id)) if jalon_id else None
+    
+    form = JalonForm(obj=jalon)
+    
+    if form.validate_on_submit():
+        if not jalon:
+            # AJOUT : Le nouvel ID sera automatiquement le plus grand (dernier dans l'ordre)
+            jalon = Jalons(idProjet=projet.id)
+        
+        form.populate_obj(jalon)
+        jalon.echeance = form.echeance.data
+        
+        db.session.add(jalon)
+        db.session.commit()
+        return redirect(url_for('afficherProjet', projet_id=projet.id))
+
+    return render_template('ModifierJalon.html', form=form, projet=projet, edit_mode=bool(jalon))
+
+@app.route('/jalon/supprimer/<int:jalon_id>', methods=['POST'])
+def supprimer_jalon(jalon_id):
+    jalon = Jalons.query.get_or_404(jalon_id)
+    p_id = jalon.idProjet
+    db.session.delete(jalon)
+    db.session.commit()
+    return redirect(url_for('afficherProjet', projet_id=p_id))
 
 @app.route("/projets/creer_projet", methods=["GET", "POST"])
 def creer_projet():
