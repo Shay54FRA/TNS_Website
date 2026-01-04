@@ -30,7 +30,7 @@
     display: flex;
     gap: 20px;
     width: 100%;
-    margin-bottom: 25px; /* Réduit pour laisser de la place au tri */
+    margin-bottom: 25px;
 }
 
 .full-action-bar .btn-action {
@@ -56,10 +56,10 @@
     transform: translateY(-2px);
 }
 
-/* --- SECTION DE TRI (Cadre Rouge) --- */
+/* --- SECTION DE TRI --- */
 .sort-section {
     display: flex;
-    justify-content: flex-end; /* Aligne à droite */
+    justify-content: flex-end;
     margin-bottom: 20px;
 }
 
@@ -108,7 +108,6 @@
     transition: all 0.3s ease;
 }
 
-/* Effet quand sélectionné */
 .card:has(.delete-checkbox:checked) {
     border: 2px solid #00bcd4;
     background-color: #f0fdff;
@@ -155,21 +154,18 @@
 }
 
 /* --- Effet Mode Suppression Actif --- */
-
-/* Le bouton rouge devient foncé, texte blanc et semble enfoncé */
 .delete-mode .btn-delete {
     background-color: #e11d48 !important;
     color: white !important;
     border: 2px solid #9f1239;
-    box-shadow: inset 0 4px 6px rgba(0, 0, 0, 0.2); /* Ombre interne */
-    transform: scale(0.98); /* Légèrement réduit */
+    box-shadow: inset 0 4px 6px rgba(0, 0, 0, 0.2);
+    transform: scale(0.98);
 }
 
-/* Les autres boutons se grisent pour montrer qu'ils sont bloqués */
 .delete-mode .btn-add, 
 .delete-mode .btn-edit {
     opacity: 0.5;
-    pointer-events: none; /* Désactive le clic */
+    pointer-events: none;
     filter: grayscale(100%);
 }
 
@@ -186,16 +182,54 @@
     transform: translateY(150%);
     transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     z-index: 1000;
+    min-width: 250px;
 }
 
 .delete-popup.visible { transform: translateY(0); }
 
-.delete-popup p { margin: 0 0 15px 0; font-weight: 700; font-size: 14px; }
+.delete-popup p { margin: 0 0 15px 0; font-weight: 700; font-size: 14px; color: #1e293b; }
 
 .popup-buttons { display: flex; gap: 10px; }
 
-.btn-popup-cancel { background: #f1f5f9; color: #64748b; padding: 10px; border-radius: 10px; border: none; cursor: pointer; flex: 1; }
-.btn-popup-confirm { background: #ecfeff; color: #0891b2; padding: 10px; border-radius: 10px; border: none; cursor: pointer; flex: 1; font-weight: 700; }
+.btn-popup-cancel { background: #f1f5f9; color: #64748b; padding: 10px; border-radius: 10px; border: none; cursor: pointer; flex: 1; transition: background 0.2s; }
+.btn-popup-cancel:hover { background: #e2e8f0; }
+
+.btn-popup-confirm { background: #ecfeff; color: #0891b2; padding: 10px; border-radius: 10px; border: none; cursor: pointer; flex: 1; font-weight: 700; transition: background 0.2s; }
+.btn-popup-confirm:hover { background: #cffafe; }
+
+/* Style pour le bouton désactivé */
+.btn-popup-confirm.btn-disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    filter: grayscale(1); 
+    pointer-events: none; 
+}
+
+
+/* --- AJOUT : OPTION TOUT SÉLECTIONNER --- */
+.select-all-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 15px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.select-all-container input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    accent-color: #0891b2;
+}
+
+.select-all-container label {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    color: #334155;
+    user-select: none;
+}
 
 @keyframes fadeIn {
     from { opacity: 0; transform: scale(0.5); }
