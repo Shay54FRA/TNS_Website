@@ -7,4 +7,4 @@ class Clients(db.Model):
     email = db.Column(db.String(120))
     tel = db.Column(db.String(10))
     entreprise = db.Column(db.String(40))
-    projets = db.relationship('Projets', backref='client', lazy=True)
+    projets = db.relationship('Projets', backref='client', lazy=True, cascade="all, delete-orphan")
