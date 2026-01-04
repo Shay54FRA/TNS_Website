@@ -175,7 +175,7 @@ with app.app_context():
 
 
 # BASE DE DONNEES (reste ici car utilisé par la fonction connexion)
-BDD = "database.db"
+BDD = "instance/database.db"
 
 @app.route('/', methods=['GET','POST'])
 def connexion():

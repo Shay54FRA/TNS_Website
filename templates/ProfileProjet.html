@@ -4,24 +4,35 @@
 
 {% block projets %} class="active" {% endblock %}
 
+{% block css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='ProfileProjet.css') }}">
+{% endblock %}
+
 {% block content %} 
     <div class="content-area">
+        <div class="top-navigation">
+            <a href="{{ url_for('projets') }}" class="btn-back">
+                <span class="icon">←</span> Retour à la liste
+            </a>
+        </div>
+
         <div class="welcome-section">
             <h1>{{projet.titre}} id n°{{projet.id}}</h1>
             <p>{{projet.descript}}</p>
         </div>
+
         <div class="info-item">
             <strong> Commandité par :</strong>
-            <span href="/clients/<int:projet.commanditaire>"> {{projet.client.nom}} {{projet.client.prenom}} </span>
+            <a href="/clients/<int:projet.commanditaire>"> {{projet.client.nom}} {{projet.client.prenom}} </a>
         </div>
         <div class="info-item">
             <strong> Chef de projet :</strong>
-            <span href="/members/<int:projet.chefDeProjet>"> {{projet.chefDeProj.username}} </span>
+            <a href="/members/<int:projet.chefDeProjet>"> {{projet.chefDeProj.username}} </a>
         </div>
         <div class="info-item">
             <strong> Intervenants :</strong>
-            {% for intervenant in intervenants %}
-                <span href="/intervenants/<int:intervenant.id>"> {{intervenant.username}} </span>
+            {% for autorisation in projet.autorisations %}
+                <a href="/intervenants/<int:autorisation.idIntervenant>"> {{autorisation.intervenant.username}} </a>
             {% endfor %}
         </div>
         <div class="info-item">
@@ -34,9 +45,30 @@
                 <details> 
                     <summary> {{jalon.titre}} </summary>
                     <p> {{jalon.descript}} </p>
+                    <p> Date de création : {{jalon.dateCreation}}</p>
+                    <p> Echéance : {{jalon.echeance}} </p>
+                    {% if jalon.echeance and jalon.echeance < date and not jalon.validation %}
+                        <span class="late"> En retard ! </span>
+                    {% endif %}
                     <p> Créateur : <a href="/members/<int:jalon.idCreateur>">{{jalon.member.username}}</a></p>
                 </details>
             {% endfor %}
+        </div>
+
+        <a href="{{ url_for('modifier_projet', projet_id=projet.id) }}" class="btn-edit">
+            Modifier les informations
+        </a>
+
+        <div class="danger-zone">
+            <h3>Zone de danger</h3>
+            <p>Une fois supprimé, vous ne pourrez plus récupérer ce projet.</p>
+    
+            <form action="{{ url_for('supprimer_projet', projet_id=projet.id) }}" method="POST" 
+                onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce projet définitivement ?');">
+                <button type="submit" class="btn-delete">
+                    Supprimer le projet
+                </button>
+            </form>
         </div>
 
     </div>

@@ -3,8 +3,9 @@ import sqlite3
 from models import Projets, Intervenants, Autorisations, Jalons, Members, Clients, Domaines
 from forms import NouveauProjetForm
 from database import db
+from datetime import date
 
-BDD = "database.db"
+BDD = "instance/database.db"
 # Création de l'application
 app = Flask(__name__)
 
@@ -20,12 +21,7 @@ def projets():
 @app.route("/projets/<int:projet_id>")
 def afficherProjet(projet_id):
     projet = Projets.query.filter_by(id = projet_id).first()
-    liste_auto = Autorisations.query.filter_by(idProjet = projet_id).all()
-    liste_intervenants = []
-    for autorisation in liste_auto:
-        liste_intervenants.append(autorisation.intervenant)
-    chefDeProjet = Members.query.filter_by( id = projet.chefDeProjet)
-    return render_template("ProfileProjet.html", projet=projet, intervenants = liste_intervenants, chefDeProjet = chefDeProjet)
+    return render_template("ProfileProjet.html", projet=projet, date=date.today())
 
 @app.route("/projets/creer_projet", methods=["GET", "POST"])
 def creer_projet():
@@ -80,6 +76,65 @@ def creer_projet():
         return redirect(url_for('projets'))
 
     return render_template('CreerProjet.html', form=form)
+
+@app.route('/projet/supprimer/<int:projet_id>', methods=['POST'])
+#@login_required # Quand on utilisera Flask-Login
+def supprimer_projet(projet_id):
+    projet = Projets.query.get_or_404(projet_id)
+    try:
+        # Supprimer d'abord les dépendances si nécessaire (ou laisser CASCADE faire)
+        db.session.delete(projet)
+        db.session.commit()
+        flash('Le projet a été supprimé avec succès.', 'success')
+    except Exception as e:
+        db.session.rollback()
+        flash('Erreur lors de la suppression.', 'danger')
+        
+    return redirect(url_for('projets'))
+
+@app.route('/projet/modifier/<int:projet_id>', methods=['GET', 'POST'])
+#@login_required
+def modifier_projet(projet_id):
+    projet = Projets.query.get_or_404(projet_id)
+
+    form = NouveauProjetForm(obj=projet)
+    
+    form.commanditaire.choices = [(str(c.id), c.entreprise) for c in Clients.query.all()]
+    form.intervenants.choices = [(str(i.id), i.username) for i in Intervenants.query.all()]
+    form.chefDeProjet.choices = [(str(m.id), m.username) for m in Members.query.all()]
+
+    if form.validate_on_submit():
+
+
+        projet.titre = form.titre.data
+        projet.descript = form.description.data
+        projet.dateFin = form.echeance.data
+        projet.commanditaire = int(form.commanditaire.data)
+
+        # Supprime les anciennes autorisations pour ce projet
+        Autorisations.query.filter_by(idProjet=projet.id).delete()
+        Domaines.query.filter_by(idProjet=projet.id).delete()
+        for inter_id in form.intervenants.data:
+            nouvelle_auto = Autorisations(idProjet=projet.id, idIntervenant=int(inter_id))
+            db.session.add(nouvelle_auto)
+        for domaine in form.domaines.data:
+            nouveau_domaine = Domaines(idProjet=projet.id, domaine=domaine)
+            db.session.add(nouveau_domaine)
+
+        db.session.commit()
+        flash('Projet mis à jour !', 'success')
+        return redirect(url_for('afficherProjet', projet_id=projet.id))
+
+    # 6. Au premier chargement, on coche manuellement les intervenants et domaines actuels
+    if request.method == 'GET':
+        form.intervenants.data = [str(a.idIntervenant) for a in Autorisations.query.filter_by(idProjet=projet.id).all()]
+        form.domaines.data = [str(d.domaine) for d in Domaines.query.filter_by(idProjet=projet.id).all()]
+        form.commanditaire.data = str(projet.commanditaire)
+        form.description.data = projet.descript
+        form.chefDeProjet.data = projet.chefDeProjet
+        form.echeance.data = projet.jalons[-1].echeance
+
+    return render_template('CreerProjet.html', form=form, edit_mode=True)
 
 @app.route('/clients')
 def clients():
