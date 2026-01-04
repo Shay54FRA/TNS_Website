@@ -5,7 +5,7 @@ from forms import NouveauProjetForm
 from database import db
 from datetime import date
 
-BDD = "database.db"
+BDD = "instance/database.db"
 # Création de l'application
 app = Flask(__name__)
 
