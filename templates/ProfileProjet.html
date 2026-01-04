@@ -7,21 +7,35 @@
 {% block content %} 
     <div class="content-area">
         <div class="welcome-section">
-            <h1>{{projet.titre}}</h1>
+            <h1>{{projet.titre}} id n°{{projet.id}}</h1>
             <p>{{projet.descript}}</p>
         </div>
         <div class="info-item">
             <strong> Commandité par :</strong>
-            <span href="/clients/<int:projet.commanditaire>"> {{projet.commanditaire}} </span>
+            <span href="/clients/<int:projet.commanditaire>"> {{projet.client.nom}} {{projet.client.prenom}} </span>
         </div>
         <div class="info-item">
             <strong> Chef de projet :</strong>
-            <span> {{projet.chefDeProjet}} </span>
+            <span href="/members/<int:projet.chefDeProjet>"> {{projet.chefDeProj.username}} </span>
         </div>
         <div class="info-item">
             <strong> Intervenants :</strong>
             {% for intervenant in intervenants %}
                 <span href="/intervenants/<int:intervenant.id>"> {{intervenant.username}} </span>
+            {% endfor %}
+        </div>
+        <div class="info-item">
+            <strong> Date de Début :</strong>
+            <span> {{projet.dateDebut}} </span>
+        </div>
+        <div class="info-item">
+            <strong> Jalons :</strong>
+            {% for jalon in projet.jalons %}
+                <details> 
+                    <summary> {{jalon.titre}} </summary>
+                    <p> {{jalon.descript}} </p>
+                    <p> Créateur : <a href="/members/<int:jalon.idCreateur>">{{jalon.member.username}}</a></p>
+                </details>
             {% endfor %}
         </div>
 
