@@ -11,11 +11,10 @@
 .main-layout {
     display: flex;
     gap: 40px; 
-    align-items: stretch; /* Essentiel pour que les deux colonnes aient la même hauteur */
+    align-items: stretch;
     margin-top: 25px;
 }
 
-/* Colonne de gauche */
 .content-left {
     flex: 0 0 790px; 
 }
@@ -46,7 +45,7 @@
     font-weight: 600;
 }
 
-/* --- Grille des Cartes --- */
+/* --- Grille des Cartes (Tes styles originaux) --- */
 .cards-container {
     display: flex;
     gap: 30px;
@@ -122,6 +121,42 @@
     color: #94a3b8;
 }
 
+/* --- LOGIQUE VIDE (Nouveaux styles isolés) --- */
+.empty-placeholder-wrapper {
+    width: 100%;
+    min-height: 300px; /* Empêche le bloc pointillés de remonter */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.empty-placeholder-card {
+    width: 100%;
+    max-width: 790px;
+    height: 320px;
+    background: white;
+    border-radius: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    border: 2px dashed #e2e8f0;
+    box-shadow: inset 0 10px 40px rgba(0, 0, 0, 0.02);
+}
+
+.placeholder-icon {
+    font-size: 48px;
+    margin-bottom: 15px;
+    opacity: 0.2;
+}
+
+.empty-placeholder-card p {
+    color: rgba(0, 0, 0, 0.5);
+    font-weight: 600;
+    font-size: 16px;
+    margin: 0;
+}
+
 /* --- Zone du bas --- */
 .bottom-section {
     margin-top: 30px;
@@ -134,20 +169,36 @@
     box-sizing: border-box;
 }
 
+/* Style du texte à l'intérieur de la zone en pointillés */
+.placeholder-content p {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 8px;
+}
+
+.placeholder-content span {
+    font-size: 13px;
+    color: var(--text-light);
+    display: block; /* Pour qu'il passe bien à la ligne */
+    max-width: 400px;
+    margin: 0 auto; /* Centre le texte s'il fait plusieurs lignes */
+    line-height: 1.5;
+}
+
 /* --- Sidebar Droite (Gestion + Stats) --- */
 .sidebar-right {
     flex: 1;
     display: flex;
     flex-direction: column;
     padding-top: 41px; 
-    /* Correction de l'alignement : pousse les stats tout en bas */
     justify-content: space-between; 
 }
 
 .action-card {
     background: white;
-    padding: 24px; /* Ajout d'un padding */
-    border-radius: 20px; /* Ajout d'un coin arrondi */
+    padding: 24px;
+    border-radius: 20px;
     border: 1px solid #f1f5f9;
     box-shadow: 0 10px 25px rgba(0,0,0,0.02);
     display: flex;
@@ -169,6 +220,9 @@
     cursor: pointer;
     margin-bottom: 12px;
     transition: 0.2s;
+    display: block;
+    text-decoration: none;
+    text-align: center;
 }
 
 .btn-add { background: #ecfeff; color: #0891b2; }
@@ -190,7 +244,7 @@
     line-height: 1.5;
 }
 
-/* Stats : Alignées avec le bas de la zone Projets */
+/* Stats */
 .stats-container {
     display: grid;
     grid-template-columns: 1fr 1fr;
