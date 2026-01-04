@@ -10,5 +10,5 @@ class Projets(db.Model):
     dateDebut = db.Column(db.Date, default = date.today, nullable=False)
     dateFin = db.Column(db.Date)
     autorisations = db.relationship('Autorisations', backref='projet', lazy=True, cascade="all, delete-orphan")
-    jalons = db.relationship('Jalons', backref='projet', lazy=True, cascade="all, delete-orphan")
+    jalons = db.relationship('Jalons', backref='projet', lazy=True, order_by="Jalons.id", cascade="all, delete-orphan")
     domaines = db.relationship('Domaines', backref='projet', lazy=True, cascade="all, delete-orphan")

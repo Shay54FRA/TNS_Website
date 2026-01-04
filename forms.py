@@ -48,3 +48,9 @@ class NouveauProjetForm(FlaskForm):
             raise ValidationError("L'échéance ne peut pas être dans le passé")
 
     submit = SubmitField('Créer le projet')
+
+class JalonForm(FlaskForm):
+    titre = StringField('Titre du jalon', validators=[DataRequired()])
+    descript = TextAreaField('Description')
+    echeance = DateField('Échéance', validators=[DataRequired()])
+    submit = SubmitField('Enregistrer le jalon')

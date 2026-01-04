@@ -8,9 +8,9 @@ app.config['SQLALCHEMY_DATABASE_URI'] = "sqlite:///database.db"
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 app.config['SECRET_KEY'] = 'clé_secrète_pour_formulaires_flask'
 
+BDD = "instance/database.db"
 
-# BDD.init_app(app)
-
+"""
 def init_db():
     # Connexion au fichier de base de données
     conn = sqlite3.connect('database.db')
@@ -27,6 +27,7 @@ def init_db():
     conn.close()
 
 init_db()
+"""
 
 db.init_app(app)
 
