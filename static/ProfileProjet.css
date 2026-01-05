@@ -8,7 +8,8 @@
 }
 
 .content-area {
-    max-width: 900px;
+    width: 85%;
+    max-width: 1200px;
     margin: 40px auto;
     padding: 0 20px;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -126,7 +127,8 @@ summary {
 
 summary::after {
     content: '▼';
-    font-size: 0.8rem;
+    margin: 8px;
+    font-size: 1rem;
     color: var(--primary);
 }
 
@@ -134,29 +136,135 @@ details[open] summary::after {
     content: '▲';
 }
 
-details p {
-    padding: 15px;
-    margin: 0;
-    background: white;
-    border-top: 1px solid var(--border);
+/* Style de la checkbox */
+.jalon-checkbox {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    accent-color: #2b9348; /* Couleur verte quand coché */
 }
 
-/* Style pour le badge de retard */
-.late {
-    background-color: #ef4444; /* Rouge vif moderne */
-    color: #ffffff;
-    font-size: 0.75rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    padding: 4px 10px;
+/* Style du texte quand le jalon est validé */
+.text-completed {
+    text-decoration: line-through;
+    color: #94a3b8; /* Gris clair */
+    font-style: italic;
+}
+
+/* Optionnel : changement de fond pour le jalon validé */
+details.jalon-detail[open] {
+    border-color: var(--primary);
+}
+
+.jalon-detail {
+    transition: opacity 0.3s ease;
+}
+
+/* Rend le jalon un peu plus discret s'il est fini */
+.jalon-detail:has(input:checked) {
+    background-color: #f0fdf4; /* Vert très pâle */
+    opacity: 0.8;
+}
+
+/* Style pour le lien du créateur */
+.creator-link {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 600;
+    border-bottom: 1px dashed var(--primary);
+}
+
+.creator-link:hover {
+    color: #3046bc;
+    border-bottom-style: solid;
+}
+
+/* Metadata style */
+.jalon-metadata {
+    font-size: 0.9rem;
+    color: #555;
+    background-color: #f8f9fa;
+    padding: 10px;
     border-radius: 6px;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
+    margin-top: 10px;
+}
+
+.jalon-metadata p {
+    margin: 5px 0;
+}
+
+.jalon-separator {
+    border: 0;
+    border-top: 1px solid #eee;
+    margin: 15px 0;
+}
+
+/* Alerte de retard */
+.text-danger-bold {
+    color: #e63946;
+    font-weight: 800;
+}
+
+.late-badge {
+    background-color: #ffe3e3;
+    color: #e63946;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: bold;
     margin-left: 10px;
-    box-shadow: 0 2px 4px rgba(239, 68, 68, 0.2);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: 1px solid #e63946;
+    animation: blink 1.5s infinite; /* Optionnel : fait clignoter l'alerte */
+}
+
+@keyframes blink {
+    50% { opacity: 0.5; }
+}
+
+/* Espacement global de la section des jalons */
+.jalons-list-container {
+    margin-bottom: 20px;
+}
+
+/* Style du bouton Ajouter un jalon */
+.btn-add-jalon {
+    display: inline-block; /* Permet d'appliquer des marges */
+    margin-top: 5px;      
+    padding: 10px 20px;
+    background-color: #ffffff;
+    color: var(--primary);
+    border: 2px dashed var(--primary);
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+    text-align: center;
+}
+
+.btn-add-jalon:hover {
+    background-color: #f0f3ff;
+    border-style: solid; /* Devient plein au survol */
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(67, 97, 238, 0.15);
+}
+
+.btn-delete-jalon {
+    padding: 5px 12px;
+    font-size: 0.8rem;
+    background: none;
+    border: 1px solid #e63946;
+    color: #e63946;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.btn-delete-jalon:hover {
+    background-color: #e63946;
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(230, 57, 70, 0.2);
 }
 
 /* Bouton Modifier */
@@ -176,6 +284,48 @@ details p {
 .btn-edit:hover {
     background-color: #3f37c9;
     transform: translateY(-2px);
+}
+
+/* Conteneur des actions pour chaque jalon */
+.jalon-controls {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+/* Bouton Supprimer le jalon */
+.btn-delete-jalon {
+    background: none;
+    border: none;
+    color: #e63946;
+    font-size: 0.85rem;
+    cursor: pointer;
+    font-weight: 600;
+    padding: 4px 8px;
+    transition: opacity 0.2s;
+}
+
+.btn-delete-jalon:hover {
+    text-decoration: underline;
+    opacity: 0.8;
+}
+
+.btn-order {
+    text-decoration: none;
+    color: #6c757d;
+    font-size: 0.8rem;
+    margin-right: 5px;
+    margin-left: 5px;
+    padding: 2px 5px;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    transition: all 0.2s;
+}
+
+.btn-order:hover {
+    background-color: #e9ecef;
+    color: var(--primary);
+    border-color: var(--primary);
 }
 
 .danger-zone {

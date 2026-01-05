@@ -3,7 +3,7 @@ from flask import render_template, request, session, redirect, url_for
 from database import db
 from routes import app # importation de l'application
 import sqlite3
-from models import Members, Intervenants, Projets, Clients, Jalons, Specialisations, Autorisations, DocsIntervenants, DocsMembers, DocsProjets
+from models import Members, Intervenants, Projets, Clients, Jalons, Specialisations, Autorisations, DocsIntervenants, DocsMembers, DocsProjets, DomainesMembers
 
 app.config['SQLALCHEMY_DATABASE_URI'] = "sqlite:///database.db"
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
@@ -154,7 +154,7 @@ with app.app_context():
     if Jalons.query.count() == 0:
         for id, titre, descript, validation, idProjet, idCreateur in jalons_data:
             nouveau_jalon = Jalons(
-                id=id,
+                idInterne=id,
                 titre=titre,
                 descript=descript,
                 validation=validation,
