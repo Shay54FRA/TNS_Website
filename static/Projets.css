@@ -76,3 +76,90 @@
 .project-card:visited {
     color: inherit;
 }
+
+/* Style de base du badge */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    margin-top: 5px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    width: fit-content;
+}
+
+/* État : En cours (Bleu) */
+.status-badge.active {
+    background-color: #e0f2fe; /* Bleu très clair */
+    color: #0369a1;           /* Bleu foncé */
+    border: 1px solid #bae6fd;
+}
+
+/* État : Terminé (Vert) */
+.status-badge.completed {
+    background-color: #dcfce7; /* Vert très clair */
+    color: #15803d;           /* Vert foncé */
+    border: 1px solid #bbf7d0;
+}
+
+/* Optionnel : ajout d'un petit point lumineux devant le texte */
+.status-badge::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    margin-right: 8px;
+    display: inline-block;
+}
+
+.status-badge.active::before {
+    background-color: #0ea5e9;
+    box-shadow: 0 0 8px #0ea5e9;
+}
+
+.status-badge.completed::before {
+    background-color: #22c55e;
+    box-shadow: 0 0 8px #22c55e;
+}
+
+.progress-circle {
+    /* Valeur de secours si le style inline ne fonctionne pas */
+    --percent: 0; 
+    
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    /* On force le calcul dans le CSS */
+    background: conic-gradient(
+        #3b82f6 0%, 
+        #3b82f6 calc(var(--percent) * 1%), 
+        #e2e8f0 calc(var(--percent) * 1%), 
+        #e2e8f0 100%
+    );
+    position: relative;
+}
+
+/* Le centre blanc pour faire l'effet d'anneau */
+.progress-circle::before {
+    content: "";
+    position: absolute;
+    width: 48px;
+    height: 48px;
+    background: white;
+    border-radius: 50%;
+}
+
+/* Le texte du pourcentage au centre */
+.progress-text {
+    position: relative;
+    font-size: 0.8rem;
+    font-weight: bold;
+    color: #1e293b;
+}

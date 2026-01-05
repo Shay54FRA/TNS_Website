@@ -20,6 +20,15 @@ def accueil():
 @app.route('/projets')
 def projets():
     liste_projets = Projets.query.all()
+
+    for projet in liste_projets:
+        total = len(projet.jalons)
+        if total > 0:
+            termines = len([j for j in projet.jalons if j.validation])
+            projet.pourcentage = int((termines / total) * 100)
+        else:
+            projet.pourcentage = 0
+
     return render_template('Projets.html', projets = liste_projets)
 
 @app.route("/projets/<int:projet_id>")
