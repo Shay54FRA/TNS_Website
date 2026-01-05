@@ -6,4 +6,3 @@ class DocsIntervenants(db.Model):
     dateAjout = db.Column(db.Date)
     titre = db.Column(db.String(60))
     document = db.Column(db.String(60), nullable=False)
-    intervenant = db.relationship('Intervenants', backref='documents', lazy=True, cascade="all, delete-orphan")
