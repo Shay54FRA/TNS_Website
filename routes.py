@@ -40,12 +40,54 @@ def gestion_jalon(projet_id, jalon_id=None):
         
         form.populate_obj(jalon)
         jalon.echeance = form.echeance.data
+        nbjalons = len(projet.jalons)
+        jalon.idInterne = nbjalons+1
         
         db.session.add(jalon)
         db.session.commit()
         return redirect(url_for('afficherProjet', projet_id=projet.id))
 
     return render_template('ModifierJalon.html', form=form, projet=projet, edit_mode=bool(jalon))
+
+@app.route('/jalon/ordonner/<int:jalon_id>/<direction>')
+# @login_required
+def ordonner_jalon(jalon_id, direction):
+    jalon_actuel = Jalons.query.get_or_404(jalon_id)
+    projet_id = jalon_actuel.idProjet
+    
+    # Trouver le jalon avec lequel on va échanger
+    if direction == 'up':
+        # On cherche le jalon qui a l'idInterne juste en dessous 
+        jalon_cible = Jalons.query.filter_by(idProjet=projet_id)\
+            .filter(Jalons.idInterne < jalon_actuel.idInterne)\
+            .order_by(Jalons.idInterne.desc()).first()
+    else:
+        # On cherche le jalon qui a l'idInterne juste au dessus
+        jalon_cible = Jalons.query.filter_by(idProjet=projet_id)\
+            .filter(Jalons.idInterne > jalon_actuel.idInterne)\
+            .order_by(Jalons.idInterne.asc()).first()
+
+    # Si on a trouvé un voisin, on échange les idInterne
+    if jalon_cible:
+        temp_ordre = jalon_actuel.idInterne
+        jalon_actuel.idInterne = jalon_cible.idInterne
+        jalon_cible.idInterne = temp_ordre
+        db.session.commit()
+        flash("Ordre mis à jour !", "success")
+    
+    return redirect(url_for('afficherProjet', projet_id=projet_id))
+
+@app.route('/jalon/valider/<int:jalon_id>', methods=['POST'])
+# @login_required
+def valider_jalon(jalon_id):
+    jalon = Jalons.query.get_or_404(jalon_id)
+    
+    # On inverse l'état actuel (True -> False ou False -> True)
+    jalon.validation = not jalon.validation
+    db.session.commit()
+    
+    return redirect(url_for('afficherProjet', projet_id=jalon.idProjet))
+
 @app.route('/jalon/supprimer/<int:jalon_id>', methods=['POST'])
 def supprimer_jalon(jalon_id):
     jalon = Jalons.query.get_or_404(jalon_id)

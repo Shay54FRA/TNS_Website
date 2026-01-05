@@ -154,7 +154,7 @@ with app.app_context():
     if Jalons.query.count() == 0:
         for id, titre, descript, validation, idProjet, idCreateur in jalons_data:
             nouveau_jalon = Jalons(
-                id=id,
+                idInterne=id,
                 titre=titre,
                 descript=descript,
                 validation=validation,

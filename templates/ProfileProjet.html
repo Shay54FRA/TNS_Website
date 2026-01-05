@@ -46,14 +46,64 @@
                     <div class="jalon-card">
                         <details>
                             <summary>
-                                {{ loop.index }}. {{ jalon.titre }} <div class="jalon-controls">
+                                <div style="display: flex; align-items: center; gap: 15px;">
+                                    <form action="{{ url_for('valider_jalon', jalon_id=jalon.id) }}" method="POST" style="margin:0;">
+                                        <input type="checkbox" 
+                                            class="jalon-checkbox" 
+                                            {% if jalon.validation %}checked{% endif %} 
+                                            onchange="this.form.submit()">
+                                    </form>
+        
+                                    <span class="{% if jalon.validation %}text-completed{% endif %}">
+                                        {{ jalon.titre }}
+                                    </span>
+                                </div>
+                                <div class="jalon-controls">
+                                    {% if not loop.first %}
+                                        <a href="{{ url_for('ordonner_jalon', jalon_id=jalon.id, direction='up') }}" class="btn-order">▲</a>
+                                    {% endif %}
+
+                                    {% if not loop.last %}
+                                        <a href="{{ url_for('ordonner_jalon', jalon_id=jalon.id, direction='down') }}" class="btn-order">▼</a>
+                                    {% endif %}
                                     <a href="{{ url_for('gestion_jalon', projet_id=projet.id, jalon_id=jalon.id) }}">Modifier</a>
                                     <form action="{{ url_for('supprimer_jalon', jalon_id=jalon.id) }}" method="POST" style="display:inline;">
-                                        <button type="submit" class="text-danger" onclick="return confirm('Supprimer ce jalon ?')">Supprimer</button>
+                                        <button type="submit" class="btn-delete-jalon" onclick="return confirm('Supprimer ce jalon ?')">Supprimer</button>
                                     </form>
                                 </div>
                             </summary>
-                            <p>{{ jalon.descript }}</p>
+                            <div class="jalon-content">
+                                <p class="jalon-description">{{ jalon.descript }}</p>
+
+                                <hr class="jalon-separator">
+
+                                <div class="jalon-metadata">
+                                    <p>
+                                        <strong>Créé par :</strong> 
+                                        <a href=""  class="creator-link">
+                                            {{ jalon.member.username }}
+                                        </a>
+                                    </p>
+
+                                    <p>
+                                        <strong>Date de création :</strong> 
+                                        {{ jalon.dateCreation.strftime('%d/%m/%Y') if jalon.dateCreation else 'N/C' }}
+                                    </p>
+
+                                    <p>
+                                        <strong>Échéance :</strong> 
+                                        <span class="{% if jalon.echeance < date and not jalon.validation %}text-danger-bold{% endif %}">
+                                            {{ jalon.echeance.strftime('%d/%m/%Y') if jalon.echeance else 'Aucune' }}
+                                        </span>
+
+                                        {% if jalon.echeance < date and not jalon.validation %}
+                                            <span class="late-badge">⚠️ ATTENTION : EN RETARD</span>
+                                        {% elif jalon.validation %}
+                                            <span class="status-ok">✅ Terminé</span>
+                                        {% endif %}
+                                    </p>
+                                </div>
+                            </div>
                         </details>
                     </div>
                 {% endfor %}
