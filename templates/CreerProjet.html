@@ -60,13 +60,28 @@
                 </div>
 
                 <div class="form-group">
-                    <label>Domaines de compétences</label>
-                    <div class="checkbox-grid">
-                        {% for subfield in form.domaines %}
-                            <div class="checkbox-item">
-                                {{ subfield() }}
-                                {{ subfield.label }}
+                    <label class="main-label">Niveaux d'expertise requis (0 à 5) :</label>
+                    
+                    {% set domaines = [
+                        ('dev_web', 'Développement Web'),
+                        ('cyber', 'Cybersécurité'),
+                        ('ia', 'IA'),
+                        ('data', 'Data Science'),
+                        ('infra', 'Cloud'),
+                        ('mobile', 'Mobile')
+                    ] %}
+
+                    <div class="skills-container">
+                        {% for field_name, label in domaines %}
+                        <div class="skill-range-item">
+                            <div class="skill-info">
+                                <span class="skill-name">{{ label }}</span>
+                                <span class="skill-value" id="val_{{ field_name }}">0</span><span class="total">/5</span>
                             </div>
+                            {# On génère le champ dynamiquement #}
+                            {{ form[field_name](type="range", class="range-slider", 
+                            oninput="document.getElementById('val_" + field_name + "').innerText = this.value") }}
+                        </div>
                         {% endfor %}
                     </div>
                 </div>
@@ -91,4 +106,20 @@
         </form>
     </div>
 </div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+                        // On récupère tous les inputs de type range (les curseurs)
+    const sliders = document.querySelectorAll('input[type="range"]');
+                        
+    sliders.forEach(slider => {
+        const displaySpan = document.getElementById('val_' + slider.id);
+                            
+        if (displaySpan) {
+             displaySpan.innerText = slider.value;
+            }
+        });
+    });
+</script>
+
 {% endblock %}

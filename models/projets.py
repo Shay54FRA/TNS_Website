@@ -12,4 +12,4 @@ class Projets(db.Model):
     autorisations = db.relationship('Autorisations', backref='projet', lazy=True, cascade="all, delete-orphan")
     jalons = db.relationship('Jalons', backref='projet', lazy=True, order_by="Jalons.idInterne", cascade="all, delete-orphan")
     domaines = db.relationship('Domaines', backref='projet', lazy=True, cascade="all, delete-orphan")
-    documents = db.relationship('DocsProjets', backref='projet', lazy=True, cascade="all, delete-orphan")
+    documents = db.relationship('Documents', backref='projet', lazy=True, cascade="all, delete-orphan")

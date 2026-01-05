@@ -1,13 +1,21 @@
 from flask import render_template, request, session, redirect, url_for
+import os
 # from extensions import db
 from database import db
 from routes import app # importation de l'application
 import sqlite3
-from models import Members, Intervenants, Projets, Clients, Jalons, Specialisations, Autorisations, DocsIntervenants, DocsMembers, DocsProjets, DomainesMembers
+from models import Members, Intervenants, Projets, Clients, Jalons, Specialisations, Autorisations, DocsIntervenants, DocsMembers, DocsProjets, DomainesMembers, Documents
+from werkzeug.utils import secure_filename
+
+UPLOAD_FOLDER = "static/uploads/documents"
 
 app.config['SQLALCHEMY_DATABASE_URI'] = "sqlite:///database.db"
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 app.config['SECRET_KEY'] = 'clé_secrète_pour_formulaires_flask'
+app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
+app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024
+
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 BDD = "instance/database.db"
 
@@ -88,7 +96,8 @@ with app.app_context():
     jalons_data = [
         (1,"Jalon numéro 1", "Correspond au 1er Jalon du 1er projet", True, 1, 2),
         (2,"Jalon numéro 2", "Correspond au 2eme jalon du 1er projet", False, 1, 2),
-        (1,"Jalon numéro 1", "Correspond au 1er jalon du 2eme projet", False, 2, 4)
+        (1,"Jalon numéro 1", "Correspond au 1er jalon du 2eme projet", False, 2, 4),
+        (1,"Jalon numéro 1111111111", "Correspond au 1er jalon du 3eme projet", False, 3, 3)
     ]
 
     autorisations_data = [

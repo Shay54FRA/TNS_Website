@@ -10,4 +10,4 @@ class Intervenants(db.Model):
     disponible = db.Column(db.Boolean)
     autorisations = db.relationship('Autorisations', backref='intervenant', lazy=True, cascade="all, delete-orphan")
     specialisations = db.relationship('Specialisations', backref='intervenant', lazy=True, cascade="all, delete-orphan")
-    documents = db.relationship('DocsIntervenants', backref='intervenant', lazy=True, cascade="all, delete-orphan")
+    documents = db.relationship('Documents', backref='intervenant', lazy=True, cascade="all, delete-orphan")

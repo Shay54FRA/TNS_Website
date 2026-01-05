@@ -106,6 +106,80 @@
     color: white;
 }
 
+/* --- Conteneur Global des Domaines --- */
+.skills-summary-grid {
+    display: grid;
+    /* Création de colonnes responsives : s'adapte à la largeur du centre étiré */
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 24px;
+    margin-top: 20px;
+    padding: 25px;
+    background: #ffffff;
+    border: 1px solid #eef2f6;
+    border-radius: 16px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+}
+
+/* --- Item Individuel (Carte de compétence) --- */
+.skill-display-item {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 10px;
+    transition: transform 0.2s ease;
+}
+
+.skill-display-item:hover {
+    transform: translateX(5px); /* Petit effet de glissement au survol */
+}
+
+/* --- Header : Nom + Score --- */
+.skill-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+}
+
+.skill-label {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #1e293b; /* Bleu très foncé presque noir */
+    letter-spacing: -0.01em;
+}
+
+.skill-score {
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--primary);
+    background: #eff6ff;
+    padding: 2px 8px;
+    border-radius: 6px;
+}
+
+/* --- Barre de progression --- */
+.progress-container {
+    height: 10px;
+    background-color: #f1f5f9; /* Gris très clair pour le fond */
+    border-radius: 20px;
+    position: relative;
+    overflow: hidden;
+}
+
+.progress-bar-fill {
+    height: 100%;
+    /* Dégradé de bleu pour un aspect moderne */
+    background: linear-gradient(90deg, #3b82f6 0%, #6366f1 100%);
+    border-radius: 20px;
+    transition: width 1s cubic-bezier(0.34, 1.56, 0.64, 1); /* Animation fluide et rebondissante */
+    box-shadow: 0 2px 4px rgba(59, 130, 246, 0.2);
+}
+
+/* --- Icône décorative (Optionnel si tu ajoutes un <i>) --- */
+.skill-label i {
+    margin-right: 8px;
+    color: #94a3b8;
+}
+
 /* Jalons (Details/Summary) */
 details {
     width: 100%;
@@ -326,6 +400,90 @@ details.jalon-detail[open] {
     background-color: #e9ecef;
     color: var(--primary);
     border-color: var(--primary);
+}
+
+/* --- Conteneur de la section Documents --- */
+.documents-section {
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 2px solid #f0f2f5;
+}
+
+.documents-list {
+    list-style: none;
+    padding: 0;
+    margin: 15px 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 12px;
+}
+
+/* --- Style de chaque fichier --- */
+.document-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 15px;
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.document-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    border-color: var(--primary);
+}
+
+.document-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: #334155;
+    font-weight: 500;
+    font-size: 0.9rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.document-link i {
+    color: var(--primary);
+    font-size: 1.2rem;
+}
+
+/* --- Zone d'upload --- */
+.upload-wrapper {
+    margin-top: 20px;
+    padding: 15px;
+    background-color: #f1f5f9;
+    border-radius: 10px;
+    border: 2px dashed #cbd5e1;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.upload-wrapper input[type="file"] {
+    font-size: 0.85rem;
+    color: #64748b;
+}
+
+.btn-upload {
+    background-color: var(--primary);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s;
+}
+
+.btn-upload:hover {
+    opacity: 0.9;
 }
 
 .danger-zone {
