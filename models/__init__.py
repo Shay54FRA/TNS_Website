@@ -6,3 +6,6 @@ from .specialisations import Specialisations
 from .jalons import Jalons
 from .autorisations import Autorisations
 from .domaines import Domaines
+from .docsintervenants import DocsIntervenants
+from .docsmembers import DocsMembers
+from .docsprojets import DocsProjets
