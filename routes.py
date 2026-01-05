@@ -216,14 +216,35 @@ def delete_clients():
         conn.close()
     return redirect(url_for('liste_clients_complete'))
 
+@app.route('/add-client', methods=['POST'])
+def add_client():
+    # 1. Récupération des données du formulaire (depuis ta modale)
+    entreprise = request.form.get('entreprise')
+    prenom = request.form.get('prenom')
+    nom = request.form.get('nom')
+    email = request.form.get('email')
+
+    # 2. Insertion dans database.db
+    if entreprise and email: # Petite vérification de sécurité
+        conn = sqlite3.connect(BDD)
+        cursor = conn.cursor()
+        
+        try:
+            # On insère les 4 valeurs dans la table clients
+            cursor.execute(
+                "INSERT INTO clients (entreprise, prenom, nom, email) VALUES (?, ?, ?, ?)",
+                (entreprise, prenom, nom, email)
+            )
+            conn.commit()
+        except Exception as e:
+            print(f"Erreur lors de l'ajout du client : {e}")
+            conn.rollback()
+        finally:
+            conn.close()
+
+    # 3. Redirection vers la liste complète pour voir le nouveau client
+    return redirect(url_for('liste_clients_complete'))
+
 @app.route('/intervenants')
 def intervenants():
     return render_template('Intervenants.html')
-
-@app.route('/parametres')
-def parametres():
-    return render_template('Parametres.html')
-
-@app.route('/deconnexion')
-def deconnexion():
-    return redirect(url_for('connexion'))

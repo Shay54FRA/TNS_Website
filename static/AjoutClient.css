@@ -1,0 +1,150 @@
+
+/* FENÊTRE MODALE (AJOUT CLIENT) */
+
+.modal {
+    display: none; /* Masqué par défaut */
+    position: fixed;
+    z-index: 2000; /* Toujours au-dessus de tout */
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(26, 43, 60, 0.7); /* Bleu nuit très sombre transparent */
+    backdrop-filter: blur(8px); /* Effet de flou sur l'arrière-plan */
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+}
+
+/* La boîte blanche centrale */
+.modal-content {
+    background-color: white;
+    padding: 35px;
+    border-radius: 24px;
+    width: 550px; /* Largeur confortable pour un formulaire */
+    max-width: 90%;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    animation: modalSlideIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* Animation d'apparition (légère montée + zoom) */
+@keyframes modalSlideIn {
+    from { opacity: 0; transform: translateY(30px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* En-tête de la modale */
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.modal-header h2 {
+    margin: 0;
+    font-size: 24px;
+    color: var(--text-dark);
+    font-weight: 800;
+}
+
+.close-modal {
+    font-size: 32px;
+    font-weight: 300;
+    cursor: pointer;
+    color: var(--text-light);
+    line-height: 1;
+    transition: color 0.2s;
+}
+
+.close-modal:hover {
+    color: #e11d48; /* Devient rouge au survol */
+}
+
+/* --- Styles du Formulaire --- */
+.form-group {
+    margin-bottom: 22px;
+}
+
+.form-row {
+    display: flex;
+    gap: 20px;
+}
+
+.form-row .form-group {
+    flex: 1;
+}
+
+.form-group label {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--text-dark);
+}
+
+.form-group input {
+    width: 100%;
+    padding: 14px;
+    border-radius: 12px;
+    border: 1.5px solid #e2e8f0;
+    font-size: 15px;
+    color: var(--text-dark);
+    background-color: #f8fafc;
+    box-sizing: border-box;
+    transition: all 0.2s;
+}
+
+.form-group input::placeholder {
+    color: #cbd5e1;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: var(--accent-blue);
+    background-color: white;
+    box-shadow: 0 0 0 4px rgba(0, 188, 212, 0.15);
+}
+
+/* --- Pied de Modale (Boutons) --- */
+.modal-footer {
+    display: flex;
+    gap: 15px;
+    margin-top: 35px;
+}
+
+.modal-footer button {
+    flex: 1;
+    padding: 16px;
+    border-radius: 14px;
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+}
+
+.btn-secondary {
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+.btn-secondary:hover {
+    background: #e2e8f0;
+}
+
+.btn-primary {
+    background: var(--accent-blue);
+    color: white;
+    box-shadow: 0 4px 12px rgba(0, 188, 212, 0.25);
+}
+
+.btn-primary:hover {
+    filter: brightness(1.1);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(0, 188, 212, 0.35);
+}
+
+.btn-primary:active {
+    transform: translateY(0);
+}

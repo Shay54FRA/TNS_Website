@@ -1,5 +1,5 @@
 from flask import render_template, request
-from database import db
+# from extensions import db
 from routes import app # importation de l'application
 import sqlite3
 from models import Members, Intervenants, Projets, Clients, Jalons, Specialisations, Autorisations
@@ -193,14 +193,14 @@ def connexion():
         # CONNEXION A LA BDD
         connexion_db = sqlite3.connect(BDD)
 
-        curseur = connexion_db.cursor() # curseur qui va permettre de parcourir la bdd
+        curseur = connexion_db.cursor() # cureseur qui va permettre de parcourir la bdd
         
         # cherche si l'identifiant et le mot de passe sont corrects
         curseur.execute('SELECT * FROM members WHERE username=? AND mdp=?', (username, motdepasse))
         resultat = curseur.fetchone()  # prend la première ligne trouvée, si trouvée -> resultat = True sinon False
 
         # mais si on voulait avoir toutes les lignes où on a id et mdp -> utiliser méthode fetchall()
-
+        
         # FERMETURE DE LA BDD
         connexion_db.close()
         
