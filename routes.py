@@ -1,6 +1,6 @@
 from flask import Flask, render_template, redirect, url_for, request, session, flash
 import sqlite3
-from models import Projets, Intervenants, Autorisations, Jalons, Members, Clients, Domaines, DocsProjets, DocsMembers, DocsIntervenants
+from models import Projets, Intervenants, Autorisations, Jalons, Members, Clients, Domaines, DocsProjets, DocsMembers, DocsIntervenants, DomainesMembers
 from forms import NouveauProjetForm, JalonForm
 from database import db
 from datetime import date

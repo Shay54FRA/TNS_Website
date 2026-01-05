@@ -12,3 +12,4 @@ class Members(db.Model):
     projets = db.relationship('Projets', backref='chefDeProj', lazy=True)
     jalons = db.relationship('Jalons', backref='member', lazy=True)
     documents = db.relationship('DocsMembers', backref='member', lazy=True, cascade="all, delete-orphan")
+    specialisations = db.relationship("DomainesMembers", backref='member', lazy=True, cascade ="all, delete-orphan")
