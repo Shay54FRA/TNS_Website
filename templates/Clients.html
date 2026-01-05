@@ -8,6 +8,8 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='Client.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='AjoutClient.css') }}">
 
+<link rel="stylesheet" href="{{ url_for('static', filename='AjoutClient.css') }}">
+
 {% endblock %}
 
 {% block content %} 
@@ -40,6 +42,13 @@
                             <div class="card-footer">
                                 <span class="client-email">{{ client['email'] }}</span>
                             </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="empty-placeholder-wrapper">
+                        <div class="empty-placeholder-card">
+                            <div class="placeholder-icon">👥</div>
+                            <p>Aucun client trouvé</p>
                         </div>
                     </div>
                     {% else %}
@@ -84,6 +93,9 @@
         </div>
     </div>
 </div>
+
+{% include 'AjoutClient.html' %}
+
 
 {% include 'AjoutClient.html' %}
 
