@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS members (
     statut VARCHAR(20) --Chef de projet/(rôle au sein de TNS)
 );
 
-INSERT OR IGNORE INTO members (id,username,mdp) VALUES (1,'admin',1234);
+INSERT OR IGNORE INTO members (id,username,mdp,nom,prenom) VALUES (1,'admin',1234,'Nom_Admin','Prenom_Admin');
 
 CREATE TABLE IF NOT EXISTS intervenants (
     id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
@@ -50,7 +50,8 @@ CREATE TABLE IF NOT EXISTS jalons (
 
 CREATE TABLE IF NOT EXISTS specialisations ( --Permettre aux intervenants de renseigner leurs domaines de spécialisation (Front-End/Back-End/Python/Javascript/IA/SQL/...)
     idIntervenant INTEGER NOT NULL REFERENCES intervenants(id),
-    domaine VARCHAR(30)
+    domaine VARCHAR(30),
+    niveau INTEGER DEFAULT(1)
 );
 
 CREATE TABLE IF NOT EXISTS autorisations (

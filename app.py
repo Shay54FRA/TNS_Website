@@ -59,7 +59,7 @@ with app.app_context():
     ]
 
     members_data = [
-        ("admin", "1234", None, None, None, None, "admin"),
+        ("admin", "1234", "Nom_Admin", "Prenom_Admin", None, None, "admin"),
         ("NathNath", "1234", "Lefebvre", "Nathan", "nathan.lefebvre@telecomnancy.net", "0611317475", "Président"),
         ("GregZeRatz", "1234", "Durin", "Grégoire", "gregoire.durin@telecomnancy.net", "0607080910", "Membre"),
         ("CamChaude", "1234", "Chaumont", "Camille", "camille.chaumont@telecomnancy.net", "0769696969", "Trésorier"),
@@ -206,17 +206,15 @@ def connexion():
         connexion_db.close()
         
         if resultat:
-            # ON ENREGISTRE LES INFOS DANS LA SESSION
-            session['username'] = resultat[1] 
+            # On enregistre ttes les infos nécessaires dans la session
+            # Basé sur l'ordre de table members : (id, username, mdp, nom, prenom, email, tel, statut)
 
-        # On récupère le prénom qui est en 5ème position (index 4)
-            # On vérifie si resultat[4] n'est pas None
-            if resultat[4]:
-                session['prenom'] = resultat[4]
-            else:
-                session['prenom'] = resultat[1] # Par défaut, on prend l'username
+            session['username'] = resultat[1]
+            session['nom']      = resultat[3] if resultat[3] else ""
+            session['prenom']   = resultat[4] if resultat[4] else resultat[1]
+            session['statut']   = resultat[7] if resultat[7] else "Membre"
 
-            return render_template('Accueil.html',prenom=session['prenom'])  # si tout est bon on va sur la page d'accueil
+            return redirect(url_for('accueil')) # Si tt est bon on arrive sur la page d'accueil
         
         else:
             error = 'Identifiant ou mot de passe incorrect.'

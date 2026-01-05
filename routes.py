@@ -1,6 +1,6 @@
 from flask import Flask, render_template, redirect, url_for, request, session, flash
 import sqlite3
-from models import Projets, Intervenants, Autorisations, Jalons, Members, Clients, Domaines
+from models import Projets, Intervenants, Autorisations, Jalons, Members, Clients, Domaines, Specialisations
 from forms import NouveauProjetForm, JalonForm
 from database import db
 from datetime import date
@@ -10,10 +10,31 @@ BDD = "instance/database.db"
 app = Flask(__name__)
 app.secret_key = 'une_cle_secrete_tres_longue_et_complexe'
 
+
+@app.context_processor
+def inject_user():
+    """
+    Fonction qui va permettre d'injecter ces variables dans toutes les templates directement
+    """
+
+    if 'username' in session:
+
+        return {
+            'prenom': session.get('prenom', ''),
+            'nom': session.get('nom', ''),
+            'statut': session.get('statut', 'Membre')
+        }
+    
+    return {}
+
 @app.route('/accueil')
 def accueil():
+    """
     prenom_session=session.get('prenom','Utilisateur')
-    return render_template('Accueil.html', prenom=prenom_session)
+    nom_session = session.get('nom','Utilisateur')
+    statut_session = session.get('statut','Utilisateur')
+    """
+    return render_template('Accueil.html')
 
 @app.route('/projets')
 def projets():
@@ -46,6 +67,7 @@ def gestion_jalon(projet_id, jalon_id=None):
         return redirect(url_for('afficherProjet', projet_id=projet.id))
 
     return render_template('ModifierJalon.html', form=form, projet=projet, edit_mode=bool(jalon))
+
 @app.route('/jalon/supprimer/<int:jalon_id>', methods=['POST'])
 def supprimer_jalon(jalon_id):
     jalon = Jalons.query.get_or_404(jalon_id)
@@ -258,6 +280,49 @@ def parametres():
 def deconnexion():
     return redirect(url_for('connexion'))
 
-@app.route('/user')
+@app.route('/user', methods=['GET', 'POST'])
 def user():
-    return render_template('User.html')
+    if 'username' not in session:
+        return redirect(url_for('connexion'))
+
+    username = session['username']
+    member = Members.query.filter_by(username=username).first()
+    # On cherche l'intervenant pour les compétences
+    inter = Intervenants.query.filter_by(username=username).first()
+
+    if request.method == 'POST':
+        # 1. Mise à jour des infos personnelles
+        if 'submit_info' in request.form:
+            member.prenom = request.form.get('prenom')
+            member.nom = request.form.get('nom')
+            member.email = request.form.get('email')
+            db.session.commit()
+            session['prenom'] = member.prenom # Mise à jour de la session
+            flash("Informations personnelles enregistrées !")
+
+        # 2. Mise à jour des compétences
+        if 'submit_skills' in request.form and inter:
+            competences = ['IA', 'HTML', 'CSS', 'JAVA', 'Python', 'SQL', 'JS', 'Git']
+            for skill in competences:
+                lvl = request.form.get(f'skill_{skill}')
+                if lvl:
+                    spec = Specialisations.query.filter_by(idIntervenant=inter.id, domaine=skill).first()
+                    if spec:
+                        spec.niveau = int(lvl)
+                    else:
+                        db.session.add(Specialisations(idIntervenant=inter.id, domaine=skill, niveau=int(lvl)))
+            db.session.commit()
+            flash("Compétences enregistrées !")
+
+        return redirect(url_for('user'))
+
+    # Préparation des compétences pour le template
+    user_skills = {}
+    if inter:
+        specs = Specialisations.query.filter_by(idIntervenant=inter.id).all()
+        user_skills = {s.domaine: s.niveau for s in specs}
+
+    return render_template('User.html', 
+                           prenom=member.prenom, nom=member.nom, 
+                           email=member.email, statut=member.statut, 
+                           user_skills=user_skills)

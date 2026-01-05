@@ -2,8 +2,6 @@
 
 {% block title %}Mon Profil{% endblock %}
 
-{% block profil %} class="active" {% endblock %}
-
 {% block css %}
     <link rel="stylesheet" href="{{ url_for('static', filename='Profil.css') }}">
 {% endblock %}
@@ -12,31 +10,14 @@
 <div class="content-area">
     <div class="welcome-section">
         <h1>Mon Profil</h1>
-        <p>Gérez vos informations personnelles et vos paramètres de compte.</p>
     </div>
 
     <div class="profile-container">
         <div class="profile-sidebar">
             <div class="card profile-main-card">
-                <div class="profile-avatar-wrapper">
-                    <img src="https://ui-avatars.com/api/?name={{prenom}}+{{nom}}&background=1a3693&color=fff" alt="Avatar" class="large-avatar">
-                    <button class="btn-edit-avatar">Modifier</button>
-                </div>
-                <div class="profile-info-header">
-                    <h2>{{prenom}} {{nom}}</h2>
-                    <span class="badge purple">{{statut}}</span>
-                </div>
-                <hr class="divider">
-                <div class="profile-quick-stats">
-                    <div class="p-stat">
-                        <span class="p-label">Projets</span>
-                        <span class="p-value">12</span>
-                    </div>
-                    <div class="p-stat">
-                        <span class="p-label">Tâches</span>
-                        <span class="p-value">48</span>
-                    </div>
-                </div>
+                <img src="https://ui-avatars.com/api/?name={{prenom}}+{{nom}}&background=1a3693&color=fff" class="large-avatar">
+                <h2>{{prenom}} {{nom}}</h2>
+                <span class="badge purple">{{statut}}</span>
             </div>
         </div>
 
@@ -44,83 +25,92 @@
             <div class="card">
                 <div class="card-header">
                     <h3>Informations Personnelles</h3>
+                    <button type="button" class="btn-outline" onclick="enableFields('personal-form')">Modifier</button>
                 </div>
-                <form class="settings-form">
+                <form id="personal-form" method="POST" action="{{ url_for('user') }}">
                     <div class="form-grid">
                         <div class="form-group">
                             <label>Prénom</label>
-                            <input type="text" value="{{prenom}}" placeholder="Votre prénom">
+                            <input type="text" name="prenom" value="{{prenom}}" readonly>
                         </div>
                         <div class="form-group">
                             <label>Nom</label>
-                            <input type="text" value="{{nom}}" placeholder="Votre nom">
+                            <input type="text" name="nom" value="{{nom}}" readonly>
                         </div>
                         <div class="form-group">
                             <label>Email</label>
-                            <input type="email" value="{{email}}" placeholder="email@exemple.com">
-                        </div>
-                        <div class="form-group">
-                            <label>Téléphone</label>
-                            <input type="tel" value="{{telephone}}" placeholder="+33 6 ...">
+                            <input type="email" name="email" value="{{email}}" readonly>
                         </div>
                     </div>
-                    
-                    <div class="form-actions">
-                        <button type="submit" class="btn-primary">Enregistrer les modifications</button>
-                        <button type="button" class="btn-secondary">Annuler</button>
+                    <div class="form-actions" style="display:none;" id="actions-personal">
+                        <button type="submit" name="submit_info" class="btn-primary">Enregistrer</button>
                     </div>
                 </form>
             </div>
 
-            <div class="card skills-section-card">
+            <div class="card">
                 <div class="card-header">
-                    <h3>Évaluation des Compétences</h3>
+                    <h3>Compétences</h3>
+                    <button type="button" class="btn-outline" onclick="enableSkills()">Modifier mes niveaux</button>
                 </div>
-                <div class="skills-grid-container">
-                    {% for skill in ['IA', 'HTML', 'CSS', 'JAVA', 'Python', 'SQL', 'JS', 'Git'] %}
-                    <div class="skill-card-item">
-                        <span class="skill-title">{{ skill }}</span>
-                        <div class="rating-gradient" data-skill="{{ skill }}">
-                            <button type="button" class="rate-btn" data-level="1" title="Débutant"></button>
-                            <button type="button" class="rate-btn" data-level="2"></button>
-                            <button type="button" class="rate-btn" data-level="3" title="Intermédiaire"></button>
-                            <button type="button" class="rate-btn" data-level="4"></button>
-                            <button type="button" class="rate-btn" data-level="5" title="Expert"></button>
+                <form id="skills-form" method="POST" action="{{ url_for('user') }}">
+                    <div class="skills-grid-container">
+                        {% for skill in ['IA', 'HTML', 'CSS', 'JAVA', 'Python', 'SQL', 'JS', 'Git'] %}
+                        <div class="skill-card-item">
+                            <span class="skill-title">{{ skill }}</span>
+                            {% set level = user_skills.get(skill, 0) %}
+                            <input type="hidden" name="skill_{{ skill }}" id="input_{{ skill }}" value="{{ level }}">
+                            
+                            <div class="rating-gradient" id="stars_{{ skill }}" data-active="false">
+                                {% for i in range(1, 6) %}
+                                <button type="button" class="rate-btn {% if level >= i %}active{% endif %}" 
+                                        data-level="{{ i }}" data-skill="{{ skill }}" disabled></button>
+                                {% endfor %}
+                            </div>
                         </div>
+                        {% endfor %}
                     </div>
-                    {% endfor %}
-                </div>
-
-                <div class="form-actions">
-                        <button type="submit" class="btn-primary">Enregistrer les modifications</button>
-                        <button type="button" class="btn-secondary">Annuler</button>
-                </div>
-                
+                    <div class="form-actions" style="display:none;" id="actions-skills">
+                        <button type="submit" name="submit_skills" class="btn-primary">Enregistrer les compétences</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
 </div>
 
 <script>
-    // Script d'interaction pour le gradient de boutons
-    document.querySelectorAll('.rating-gradient').forEach(container => {
-        const buttons = container.querySelectorAll('.rate-btn');
-        
-        buttons.forEach(btn => {
-            btn.addEventListener('click', () => {
-                const level = parseInt(btn.getAttribute('data-level'));
-                
-                // On met à jour l'état visuel
-                buttons.forEach(b => {
-                    const bLevel = parseInt(b.getAttribute('data-level'));
-                    if (bLevel <= level) {
-                        b.classList.add('active');
-                    } else {
-                        b.classList.remove('active');
-                    }
-                });
+    // Active les champs textes
+    function enableFields(formId) {
+        const inputs = document.querySelectorAll(`#${formId} input`);
+        inputs.forEach(input => input.removeAttribute('readonly'));
+        document.getElementById('actions-personal').style.display = 'flex';
+    }
+
+    // Active les boutons de compétences
+    function enableSkills() {
+        const btns = document.querySelectorAll('.rate-btn');
+        btns.forEach(btn => btn.removeAttribute('disabled'));
+        document.querySelectorAll('.rating-gradient').forEach(rg => rg.setAttribute('data-active', 'true'));
+        document.getElementById('actions-skills').style.display = 'flex';
+    }
+
+    // Gestion du clic sur les niveaux (uniquement si mode édition actif)
+    document.querySelectorAll('.rate-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const container = btn.parentElement;
+            if (container.getAttribute('data-active') === 'false') return;
+
+            const level = btn.getAttribute('data-level');
+            const skill = btn.getAttribute('data-skill');
+            document.getElementById('input_' + skill).value = level;
+
+            const sibs = container.querySelectorAll('.rate-btn');
+            sibs.forEach(s => {
+                s.classList.toggle('active', s.getAttribute('data-level') <= level);
             });
         });
     });
 </script>
+
 {% endblock %}
