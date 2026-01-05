@@ -1,9 +1,126 @@
-{% extends "Base.html"%}
+{% extends "Base.html" %}
 
-{% block user%} class="active" {% endblock %}
+{% block title %}Mon Profil{% endblock %}
 
-{% block title %}User{% endblock %}
+{% block profil %} class="active" {% endblock %}
 
-{% block content %} 
-    Insérer ici le code spécifique à la page user
+{% block css %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='Profil.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="content-area">
+    <div class="welcome-section">
+        <h1>Mon Profil</h1>
+        <p>Gérez vos informations personnelles et vos paramètres de compte.</p>
+    </div>
+
+    <div class="profile-container">
+        <div class="profile-sidebar">
+            <div class="card profile-main-card">
+                <div class="profile-avatar-wrapper">
+                    <img src="https://ui-avatars.com/api/?name={{prenom}}+{{nom}}&background=1a3693&color=fff" alt="Avatar" class="large-avatar">
+                    <button class="btn-edit-avatar">Modifier</button>
+                </div>
+                <div class="profile-info-header">
+                    <h2>{{prenom}} {{nom}}</h2>
+                    <span class="badge purple">{{statut}}</span>
+                </div>
+                <hr class="divider">
+                <div class="profile-quick-stats">
+                    <div class="p-stat">
+                        <span class="p-label">Projets</span>
+                        <span class="p-value">12</span>
+                    </div>
+                    <div class="p-stat">
+                        <span class="p-label">Tâches</span>
+                        <span class="p-value">48</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="profile-main-form">
+            <div class="card">
+                <div class="card-header">
+                    <h3>Informations Personnelles</h3>
+                </div>
+                <form class="settings-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Prénom</label>
+                            <input type="text" value="{{prenom}}" placeholder="Votre prénom">
+                        </div>
+                        <div class="form-group">
+                            <label>Nom</label>
+                            <input type="text" value="{{nom}}" placeholder="Votre nom">
+                        </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" value="{{email}}" placeholder="email@exemple.com">
+                        </div>
+                        <div class="form-group">
+                            <label>Téléphone</label>
+                            <input type="tel" value="{{telephone}}" placeholder="+33 6 ...">
+                        </div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary">Enregistrer les modifications</button>
+                        <button type="button" class="btn-secondary">Annuler</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card skills-section-card">
+                <div class="card-header">
+                    <h3>Évaluation des Compétences</h3>
+                </div>
+                <div class="skills-grid-container">
+                    {% for skill in ['IA', 'HTML', 'CSS', 'JAVA', 'Python', 'SQL', 'JS', 'Git'] %}
+                    <div class="skill-card-item">
+                        <span class="skill-title">{{ skill }}</span>
+                        <div class="rating-gradient" data-skill="{{ skill }}">
+                            <button type="button" class="rate-btn" data-level="1" title="Débutant"></button>
+                            <button type="button" class="rate-btn" data-level="2"></button>
+                            <button type="button" class="rate-btn" data-level="3" title="Intermédiaire"></button>
+                            <button type="button" class="rate-btn" data-level="4"></button>
+                            <button type="button" class="rate-btn" data-level="5" title="Expert"></button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="form-actions">
+                        <button type="submit" class="btn-primary">Enregistrer les modifications</button>
+                        <button type="button" class="btn-secondary">Annuler</button>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Script d'interaction pour le gradient de boutons
+    document.querySelectorAll('.rating-gradient').forEach(container => {
+        const buttons = container.querySelectorAll('.rate-btn');
+        
+        buttons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const level = parseInt(btn.getAttribute('data-level'));
+                
+                // On met à jour l'état visuel
+                buttons.forEach(b => {
+                    const bLevel = parseInt(b.getAttribute('data-level'));
+                    if (bLevel <= level) {
+                        b.classList.add('active');
+                    } else {
+                        b.classList.remove('active');
+                    }
+                });
+            });
+        });
+    });
+</script>
 {% endblock %}

@@ -1,0 +1,236 @@
+/* --- profil.css --- */
+
+/* Mise en page globale du profil */
+.profile-container {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 30px;
+    align-items: start;
+}
+
+/* Colonne de gauche (Avatar) */
+.profile-sidebar {
+    position: sticky;
+    top: 0;
+}
+
+.profile-main-card {
+    text-align: center;
+    padding: 40px 20px !important;
+}
+
+.profile-avatar-wrapper {
+    position: relative;
+    display: inline-block;
+    margin-bottom: 20px;
+}
+
+.large-avatar {
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    border: 4px solid var(--white);
+    box-shadow: var(--shadow-md);
+    object-fit: cover;
+    background-color: var(--border-color);
+}
+
+.btn-edit-avatar {
+    position: absolute;
+    bottom: 5px;
+    right: 5px;
+    background: var(--white);
+    border: 1px solid var(--border-color);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    cursor: pointer;
+    font-weight: 600;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.2s;
+}
+
+.btn-edit-avatar:hover {
+    background: var(--bg-color);
+}
+
+.profile-info-header h2 {
+    font-size: 1.4rem;
+    color: var(--text-dark);
+    margin-bottom: 8px;
+}
+
+.divider {
+    border: 0;
+    border-top: 1px solid var(--border-color);
+    margin: 25px 0;
+}
+
+.profile-quick-stats {
+    display: flex;
+    justify-content: space-around;
+}
+
+.p-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.p-label {
+    font-size: 0.7rem;
+    color: var(--text-light);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.p-value {
+    font-weight: 700;
+    font-size: 1.2rem;
+    color: var(--primary-color);
+}
+
+/* Formulaire et champs de saisie */
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-group.full-width {
+    grid-column: span 2;
+}
+
+.form-group label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-dark);
+}
+
+.form-group input, 
+.form-group textarea {
+    padding: 12px 15px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background-color: #fcfcfd;
+    font-size: 0.95rem;
+    font-family: inherit;
+    transition: all 0.2s;
+}
+
+.form-group input:focus, 
+.form-group textarea:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(26, 54, 147, 0.1);
+}
+
+/* Boutons d'action */
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 10px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-color);
+}
+
+.btn-primary {
+    background-color: var(--primary-color);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 8px;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.btn-primary:hover {
+    background-color: var(--primary-dark);
+}
+
+.btn-secondary {
+    background-color: white;
+    color: var(--text-light);
+    padding: 12px 24px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Container de la grille des compétences */
+.skills-grid-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); /* Environ 3-4 par ligne */
+    gap: 25px;
+    margin-top: 20px;
+}
+
+.skill-card-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 15px;
+    background: #fcfcfd;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+}
+
+.skill-title {
+    font-weight: 700;
+    font-size: 0.9rem;
+    margin-bottom: 12px;
+    color: var(--text-dark);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Le gradient de boutons */
+.rating-gradient {
+    display: flex;
+    gap: 4px;
+    background: #eee;
+    padding: 4px;
+    border-radius: 30px;
+}
+
+.rate-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: none;
+    background-color: #ffffff;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+/* Couleurs progressives (Gradient) quand actif */
+/* Niveau 1 : Bleu très clair */
+.rate-btn[data-level="1"].active { background-color: #cbd5e1; }
+/* Niveau 2 : Bleu moyen */
+.rate-btn[data-level="2"].active { background-color: #94a3b8; }
+/* Niveau 3 : Violet clair (ta couleur primaire soft) */
+.rate-btn[data-level="3"].active { background-color: #818cf8; }
+/* Niveau 4 : Violet principal */
+.rate-btn[data-level="4"].active { background-color: var(--primary-color); }
+/* Niveau 5 : Violet foncé expert */
+.rate-btn[data-level="5"].active { background-color: var(--primary-dark); }
+
+.rate-btn:hover {
+    transform: scale(1.15);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* Espacement entre les deux grandes cartes */
+.skills-section-card {
+    margin-top: 25px;
+}
