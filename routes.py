@@ -44,7 +44,6 @@ def gestion_jalon(projet_id, jalon_id=None):
         return redirect(url_for('afficherProjet', projet_id=projet.id))
 
     return render_template('ModifierJalon.html', form=form, projet=projet, edit_mode=bool(jalon))
-
 @app.route('/jalon/supprimer/<int:jalon_id>', methods=['POST'])
 def supprimer_jalon(jalon_id):
     jalon = Jalons.query.get_or_404(jalon_id)
@@ -248,3 +247,11 @@ def add_client():
 @app.route('/intervenants')
 def intervenants():
     return render_template('Intervenants.html')
+
+@app.route('/parametres')
+def parametres():
+    return render_template('Parametres.html')
+
+@app.route('/deconnexion')
+def deconnexion():
+    return redirect(url_for('connexion'))
