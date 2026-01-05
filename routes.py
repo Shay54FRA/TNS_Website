@@ -1,4 +1,4 @@
-from flask import Flask, render_template, redirect, url_for, request, flash
+from flask import Flask, render_template, redirect, url_for, request, session, flash
 import sqlite3
 from models import Projets, Intervenants, Autorisations, Jalons, Members, Clients, Domaines
 from forms import NouveauProjetForm, JalonForm
@@ -8,10 +8,12 @@ from datetime import date
 BDD = "instance/database.db"
 # Création de l'application
 app = Flask(__name__)
+app.secret_key = 'une_cle_secrete_tres_longue_et_complexe'
 
 @app.route('/accueil')
 def accueil():
-    return render_template('Accueil.html')
+    prenom_session=session.get('prenom','Utilisateur')
+    return render_template('Accueil.html', prenom=prenom_session)
 
 @app.route('/projets')
 def projets():
@@ -255,3 +257,7 @@ def parametres():
 @app.route('/deconnexion')
 def deconnexion():
     return redirect(url_for('connexion'))
+
+@app.route('/user')
+def user():
+    return render_template('User.html')
