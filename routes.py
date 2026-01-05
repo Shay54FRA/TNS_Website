@@ -247,3 +247,11 @@ def add_client():
 @app.route('/intervenants')
 def intervenants():
     return render_template('Intervenants.html')
+
+@app.route('/parametres')
+def parametres():
+    return render_template('Parametres.html')
+
+@app.route('/deconnexion')
+def deconnexion():
+    return redirect(url_for('connexion'))
