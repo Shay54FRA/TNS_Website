@@ -1,0 +1,58 @@
+<div id="addClientModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>✨ Nouveau Client</h2>
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+        </div>
+        
+        <form action="{{ url_for('add_client') }}" method="POST">
+            <div class="form-group">
+                <label>Nom de l'entreprise</label>
+                <input type="text" name="entreprise" placeholder="Ex: Dupont SA" required>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Prénom du contact</label>
+                    <input type="text" name="prenom" placeholder="Jean" required>
+                </div>
+                <div class="form-group">
+                    <label>Nom du contact</label>
+                    <input type="text" name="nom" placeholder="Dupont" required>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Adresse Email</label>
+                <input type="email" name="email" placeholder="jean.dupont@mail.com" required>
+            </div>
+            
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" onclick="closeModal()">Annuler</button>
+                <button type="submit" class="btn-primary">Enregistrer le client</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const modal = document.getElementById("addClientModal");
+
+    function openModal() {
+        modal.style.display = "flex";
+        // Optionnel : empêche le scroll de la page derrière
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+        modal.style.display = "none";
+        document.body.style.overflow = 'auto';
+    }
+
+    // Fermer si on clique sur le fond sombre
+    window.onclick = function(event) {
+        if (event.target == modal) {
+            closeModal();
+        }
+    }
+</script>

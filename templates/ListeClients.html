@@ -7,6 +7,7 @@
 {% block css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='Client.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='ListeClients.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='AjoutClient.css') }}">
 {% endblock %}
 
 {% block content %} 
@@ -20,7 +21,7 @@
     </div>
 
     <div class="full-action-bar">
-        <button type="button" class="btn-action btn-add"> Ajouter un client</button>
+        <button type="button" class="btn-action btn-add" onclick="openModal()"> Ajouter un client</button>
         <button type="button" class="btn-action btn-delete" onclick="toggleDeleteMode()"> Supprimer un client</button>
         <button type="button" class="btn-action btn-edit"> Modifier le statut client</button>
     </div>
@@ -67,20 +68,36 @@
         </div>
 
         <div id="deletePopup" class="delete-popup">
+            <div class="select-all-container">
+                <input type="checkbox" id="selectAll" onclick="toggleSelectAll(this)">
+                <label for="selectAll">Tout sélectionner</label>
+            </div>
+            
             <p>Nombre de clients sélectionnés : <span id="selectedCount">0</span></p>
+            
             <div class="popup-buttons">
                 <button type="button" class="btn-popup-cancel" onclick="toggleDeleteMode()">Annuler</button>
-                <button type="submit" class="btn-popup-confirm">Confirmer la suppression</button>
+                <button type="submit" id="confirmDeleteBtn" class="btn-popup-confirm">Confirmer la suppression</button>
             </div>
         </div>
     </form>
 </div>
 
+{% include 'AjoutClient.html' %}
+
 <script>
+window.onload = function() {
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('mode') === 'delete') {
+        toggleDeleteMode();
+    }
+};
+
 function toggleDeleteMode() {
     const contentArea = document.querySelector('.content-area');
     const popup = document.getElementById('deletePopup');
     const checkboxes = document.querySelectorAll('.delete-checkbox');
+    const selectAllBox = document.getElementById('selectAll');
     
     contentArea.classList.toggle('delete-mode');
     
@@ -90,14 +107,45 @@ function toggleDeleteMode() {
     } else {
         popup.classList.remove('visible');
         checkboxes.forEach(cb => cb.checked = false);
+        if (selectAllBox) selectAllBox.checked = false;
         updateCounter();
+        window.history.replaceState({}, document.title, window.location.pathname);
     }
 }
 
+function toggleSelectAll(masterCheckbox) {
+    const checkboxes = document.querySelectorAll('.delete-checkbox');
+    checkboxes.forEach(cb => {
+        cb.checked = masterCheckbox.checked;
+    });
+    updateCounter();
+}
+
 function updateCounter() {
-    const count = document.querySelectorAll('.delete-checkbox:checked').length;
+    const allCheckboxes = document.querySelectorAll('.delete-checkbox');
+    const checkedCheckboxes = document.querySelectorAll('.delete-checkbox:checked');
+    const selectAllBox = document.getElementById('selectAll');
+    const confirmBtn = document.getElementById('confirmDeleteBtn'); // On cherche le bouton
+    
+    const count = checkedCheckboxes.length;
     const selectedCountSpan = document.getElementById('selectedCount');
+    
     if (selectedCountSpan) selectedCountSpan.innerText = count;
+    
+    // CONDITION DE SÉCURITÉ : On n'exécute que si le bouton est présent sur la page
+    if (confirmBtn) {
+        if (count === 0) {
+            confirmBtn.disabled = true;
+            confirmBtn.classList.add('btn-disabled'); // On utilise une classe CSS plutôt que du style en ligne
+        } else {
+            confirmBtn.disabled = false;
+            confirmBtn.classList.remove('btn-disabled');
+        }
+    }
+    
+    if (selectAllBox) {
+        selectAllBox.checked = (allCheckboxes.length > 0 && count === allCheckboxes.length);
+    }
 }
 
 function sortClients() {
