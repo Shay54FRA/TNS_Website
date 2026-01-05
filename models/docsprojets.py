@@ -6,4 +6,3 @@ class DocsProjets(db.Model):
     dateAjout = db.Column(db.Date)
     titre = db.Column(db.String(60))
     document = db.Column(db.String(100), nullable=False)
-    projet = db.relationship('Projets', backref='documents', lazy=True, cascade="all, delete-orphan")

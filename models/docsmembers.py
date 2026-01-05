@@ -6,4 +6,3 @@ class DocsMembers(db.Model):
     dateAjout = db.Column(db.Date)
     titre = db.Column(db.String(60))
     document = db.Column(db.String(60), nullable=False)
-    member = db.relationship('Members', backref='documents', lazy=True, cascade="all, delete-orphan")
