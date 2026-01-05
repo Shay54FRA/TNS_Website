@@ -9,7 +9,6 @@ CREATE TABLE IF NOT EXISTS members (
 );
 
 INSERT OR IGNORE INTO members (id,username,mdp) VALUES (1,'admin',1234);
-INSERT OR IGNORE INTO members (id,username,mdp,nom,prenom,email) VALUES (2,'camcam','mdp','Chaumont','Camille','camille@tns.fr');
 
 CREATE TABLE IF NOT EXISTS intervenants (
     id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
