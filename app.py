@@ -2,7 +2,7 @@ from flask import render_template, request
 from database import db
 from routes import app # importation de l'application
 import sqlite3
-from models import Members, Intervenants, Projets, Clients, Jalons, Specialisations, Autorisations
+from models import Members, Intervenants, Projets, Clients, Jalons, Specialisations, Autorisations, DocsIntervenants, DocsMembers, DocsProjets
 
 app.config['SQLALCHEMY_DATABASE_URI'] = "sqlite:///database.db"
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
