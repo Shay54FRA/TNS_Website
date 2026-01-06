@@ -1,6 +1,6 @@
 /* --- Variables & Reset --- */
 :root {
-    --primary-color: #1a3693a7; /* Le violet de ton image */
+    --primary-color: #1a3693a7;
     --primary-dark: #463e85;
     --bg-color: #f4f6f9;      /* Gris très clair pour le fond */
     --white: #ffffff;
@@ -54,9 +54,13 @@ body {
     align-items: center;
     gap: 12px;
     margin-bottom: 50px;
+    padding-bottom: 20px; /* Espace entre le logo et la barre */
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2); /* LA BARRE SOUS LE LOGO */
     font-size: 1.5rem;
     font-weight: 700;
 }
+
+
 
 .sidebar-nav ul {
     list-style: none;
@@ -88,11 +92,13 @@ body {
     font-size: 1.2rem;
 }
 
+
 .sidebar-footer {
     margin-top: auto;
     border-top: 1px solid rgba(255,255,255,0.1);
     padding-top: 20px;
 }
+
 
 .sidebar-footer a {
     color: rgba(255,255,255,0.6);
@@ -189,7 +195,7 @@ body {
 .card {
     background: var(--white);
     border-radius: 12px;
-    padding: 25px;
+    padding: 25px; 
     box-shadow: var(--shadow-sm);
     border: 1px solid var(--border-color);
     transition: transform 0.2s, box-shadow 0.2s;

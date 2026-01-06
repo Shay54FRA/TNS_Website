@@ -4,25 +4,195 @@
 
 {% block projets %} class="active" {% endblock %}
 
+{% block css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='ProfileProjet.css') }}">
+{% endblock %}
+
 {% block content %} 
     <div class="content-area">
+        <div class="top-navigation">
+            <a href="{{ url_for('projets') }}" class="btn-back">
+                <span class="icon">←</span> Retour à la liste
+            </a>
+        </div>
+
         <div class="welcome-section">
-            <h1>{{projet.titre}}</h1>
+            <h1>{{projet.titre}} id n°{{projet.id}}</h1>
             <p>{{projet.descript}}</p>
         </div>
+
         <div class="info-item">
             <strong> Commandité par :</strong>
-            <span href="/clients/<int:projet.commanditaire>"> {{projet.commanditaire}} </span>
+            <a href="/clients/<int:projet.commanditaire>"> {{projet.client.nom}} {{projet.client.prenom}} </a>
         </div>
         <div class="info-item">
             <strong> Chef de projet :</strong>
-            <span> {{projet.chefDeProjet}} </span>
+            <a href="/members/<int:projet.chefDeProjet>"> {{projet.chefDeProj.username}} </a>
         </div>
         <div class="info-item">
             <strong> Intervenants :</strong>
-            {% for intervenant in intervenants %}
-                <span href="/intervenants/<int:intervenant.id>"> {{intervenant.username}} </span>
+            {% for autorisation in projet.autorisations %}
+                <a href="/intervenants/<int:autorisation.idIntervenant>"> {{autorisation.intervenant.username}} </a>
             {% endfor %}
+        </div>
+        <div class="info-item">
+            <strong> Date de Début :</strong>
+            <span> {{projet.dateDebut}} </span>
+        </div>
+
+        <div class="info-item full-width">
+            <strong><i class="fas fa-layer-group"></i> Domaines & Expertises requis :</strong>
+            
+            <div class="skills-summary-grid">
+                {# 1. On crée d'abord un dictionnaire de tous les domaines du projet #}
+                {% set niveaux_projet = {} %}
+                {% for d in projet.domaines %}
+                    {% set _ = niveaux_projet.update({d.domaine: d.niveau}) %}
+                {% endfor %}
+
+                {# 2. Liste de référence #}
+                {% set liste_affichage = [
+                    ('dev_web', 'Développement Web'),
+                    ('cyber', 'Cybersécurité'),
+                    ('ia', 'Intelligence Artificielle'),
+                    ('data', 'Data Science'),
+                    ('infra', 'Infrastructure & Cloud'),
+                    ('mobile', 'Développement Mobile')
+                ] %}
+
+                {# 3. Boucle sur la référence et lecture du dictionnaire #}
+                {% for code, label in liste_affichage %}
+                    {% set niveau = niveaux_projet.get(code, 0) %}
+
+                    {% if niveau > 0 %}
+                    <div class="skill-display-item">
+                        <div class="skill-header">
+                            <span class="skill-label">{{ label }}</span>
+                            <span class="skill-score">{{ niveau }}/5</span>
+                        </div>
+                        <div class="progress-container">
+                            <div class="progress-bar-fill" style="width: {{ (niveau / 5) * 100 }}%;"></div>
+                        </div>
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="info-item">
+            <div class="jalons-section">
+                <h3>Planification du projet</h3>
+                {% for jalon in projet.jalons %}
+                    <div class="jalon-card">
+                        <details>
+                            <summary>
+                                <div style="display: flex; align-items: center; gap: 15px;">
+                                    <form action="{{ url_for('valider_jalon', jalon_id=jalon.id) }}" method="POST" style="margin:0;">
+                                        <input type="checkbox" 
+                                            class="jalon-checkbox" 
+                                            {% if jalon.validation %}checked{% endif %} 
+                                            onchange="this.form.submit()">
+                                    </form>
+        
+                                    <span class="{% if jalon.validation %}text-completed{% endif %}">
+                                        {{ jalon.titre }}
+                                    </span>
+                                </div>
+                                <div class="jalon-controls">
+                                    {% if not loop.first %}
+                                        <a href="{{ url_for('ordonner_jalon', jalon_id=jalon.id, direction='up') }}" class="btn-order">▲</a>
+                                    {% endif %}
+
+                                    {% if not loop.last %}
+                                        <a href="{{ url_for('ordonner_jalon', jalon_id=jalon.id, direction='down') }}" class="btn-order">▼</a>
+                                    {% endif %}
+                                    <a href="{{ url_for('gestion_jalon', projet_id=projet.id, jalon_id=jalon.id) }}">Modifier</a>
+                                    {% if projet.jalons | length > 1 %}
+                                        <form action="{{ url_for('supprimer_jalon', jalon_id=jalon.id) }}" method="POST" style="display:inline;">
+                                            <button type="submit" class="btn-delete-jalon" onclick="return confirm('Supprimer ce jalon ?')">Supprimer</button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            </summary>
+                            <div class="jalon-content">
+                                <p class="jalon-description">{{ jalon.descript }}</p>
+
+                                <hr class="jalon-separator">
+
+                                <div class="jalon-metadata">
+                                    <p>
+                                        <strong>Créé par :</strong> 
+                                        <a href=""  class="creator-link">
+                                            {{ jalon.member.username }}
+                                        </a>
+                                    </p>
+
+                                    <p>
+                                        <strong>Date de création :</strong> 
+                                        {{ jalon.dateCreation.strftime('%d/%m/%Y') if jalon.dateCreation else 'N/C' }}
+                                    </p>
+
+                                    <p>
+                                        <strong>Échéance :</strong> 
+                                        <span class="{% if jalon.echeance < date and not jalon.validation %}text-danger-bold{% endif %}">
+                                            {{ jalon.echeance.strftime('%d/%m/%Y') if jalon.echeance else 'Aucune' }}
+                                        </span>
+
+                                        {% if jalon.echeance < date and not jalon.validation %}
+                                            <span class="late-badge">⚠️ ATTENTION : EN RETARD</span>
+                                        {% elif jalon.validation %}
+                                            <span class="status-ok">✅ Terminé</span>
+                                        {% endif %}
+                                    </p>
+                                </div>
+                            </div>
+                        </details>
+                    </div>
+                {% endfor %}
+    
+                <a href="{{ url_for('gestion_jalon', projet_id=projet.id) }}" class="btn-add-jalon">+ Ajouter un jalon</a>
+            </div>
+        </div>
+
+        <div class="documents-section">
+            <h3>📂 Documents joints</h3>
+            
+            <div class="documents-list">
+                {% for doc in projet.documents %}
+                <div class="document-card">
+                    <a href="{{ url_for('static', filename='uploads/documents/' + doc.lien) }}" target="_blank" class="document-link">
+                        <span>📄</span> {{ doc.titre }}
+                    </a>
+                    <form action="{{ url_for('supprimer_doc', doc_id=doc.id) }}" method="POST" style="margin:0;">
+                        <button type="submit" class="btn-delete-jalon" style="padding: 2px 8px;">&times;</button>
+                    </form>
+                </div>
+                {% else %}
+                <p style="color: #94a3b8; font-style: italic;">Aucun document pour le moment.</p>
+                {% endfor %}
+            </div>
+
+            <form method="POST" action="{{ url_for('upload_universel', type_entite='projet', entite_id=projet.id) }}" enctype="multipart/form-data" class="upload-wrapper">
+                {{ upload_form.hidden_tag() }}
+                {{ upload_form.document() }}
+                <button type="submit" class="btn-upload">Téléverser</button>
+            </form>
+        </div>
+
+        <a href="{{ url_for('modifier_projet', projet_id=projet.id) }}" class="btn-edit">
+            Modifier les informations
+        </a>
+
+        <div class="danger-zone">
+            <h3>Zone de danger</h3>
+            <p>Une fois supprimé, vous ne pourrez plus récupérer ce projet.</p>
+    
+            <form action="{{ url_for('supprimer_projet', projet_id=projet.id) }}" method="POST" 
+                onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce projet définitivement ?');">
+                <button type="submit" class="btn-delete">
+                    Supprimer le projet
+                </button>
+            </form>
         </div>
 
     </div>

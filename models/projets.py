@@ -1,5 +1,5 @@
 from database import db
-from datetime import datetime
+from datetime import date
 
 class Projets(db.Model):
     id = db.Column(db.Integer, nullable = False, unique = True, primary_key = True)
@@ -7,7 +7,9 @@ class Projets(db.Model):
     descript = db.Column(db.String(1000))
     commanditaire = db.Column(db.Integer, db.ForeignKey('clients.id'), nullable = False)
     chefDeProjet = db.Column(db.Integer, db.ForeignKey('members.id'), nullable=False)
-    dateDebut = db.Column(db.DateTime, default = datetime.utcnow, nullable=False)
-    dateFin = db.Column(db.DateTime)
-    autorisations = db.relationship('Autorisations', backref='projets', lazy=True)
-    jalons = db.relationship('Jalons', backref='projets', lazy=True)
+    dateDebut = db.Column(db.Date, default = date.today, nullable=False)
+    dateFin = db.Column(db.Date)
+    autorisations = db.relationship('Autorisations', backref='projet', lazy=True, cascade="all, delete-orphan")
+    jalons = db.relationship('Jalons', backref='projet', lazy=True, order_by="Jalons.idInterne", cascade="all, delete-orphan")
+    domaines = db.relationship('Domaines', backref='projet', lazy=True, cascade="all, delete-orphan")
+    documents = db.relationship('Documents', backref='projet', lazy=True, cascade="all, delete-orphan")

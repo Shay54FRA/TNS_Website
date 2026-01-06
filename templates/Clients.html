@@ -40,6 +40,13 @@
                             </div>
                         </div>
                     </div>
+                    {% else %}
+                    <div class="empty-placeholder-wrapper">
+                        <div class="empty-placeholder-card">
+                            <div class="placeholder-icon">👥</div>
+                            <p>Aucun client trouvé</p>
+                        </div>
+                    </div>
                     {% endfor %}
                 </div>
             </div>
@@ -55,8 +62,8 @@
         <div class="sidebar-right">
             <div class="action-card">
                 <h3>Gestion</h3>
-                <button class="btn-action btn-add">➕ Ajouter un client</button>
-                <button class="btn-action btn-delete">🗑️ Supprimer un client</button>
+                <button class="btn-action btn-add" onclick="openModal()">➕ Ajouter un client</button>
+                <button onclick="window.location.href='{{ url_for('liste_clients_complete') }}?mode=delete'" class="btn-action btn-delete" style="text-decoration: none;">🗑️ Supprimer un client</button>
                 <button class="btn-action btn-edit">📝 Modifier le statut client</button>
                 <div class="separator"></div>
                 <p class="sidebar-info">Sélectionnez un client pour modifier ses informations ou voir ses projets liés.</p>
@@ -75,4 +82,7 @@
         </div>
     </div>
 </div>
+
+{% include 'AjoutClient.html' %}
+
 {% endblock %}
