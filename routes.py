@@ -1,9 +1,11 @@
 from flask import Flask, render_template, redirect, url_for, request, session, flash
 import sqlite3
-from models import Projets, Intervenants, Autorisations, Jalons, Members, Clients, Domaines, DocsProjets, DocsMembers, DocsIntervenants, DomainesMembers
-from forms import NouveauProjetForm, JalonForm
+from models import Projets, Intervenants, Autorisations, Jalons, Members, Clients, Domaines, DocsProjets, DocsMembers, DocsIntervenants, DomainesMembers, Documents
+from forms import NouveauProjetForm, JalonForm, UploadDocForm
 from database import db
 from datetime import date
+import os
+from werkzeug.utils import secure_filename
 
 BDD = "instance/database.db"
 # Création de l'application
@@ -18,12 +20,24 @@ def accueil():
 @app.route('/projets')
 def projets():
     liste_projets = Projets.query.all()
+
+    for projet in liste_projets:
+        total = len(projet.jalons)
+        if total > 0:
+            termines = len([j for j in projet.jalons if j.validation])
+            projet.pourcentage = int((termines / total) * 100)
+        else:
+            projet.pourcentage = 0
+
     return render_template('Projets.html', projets = liste_projets)
 
 @app.route("/projets/<int:projet_id>")
 def afficherProjet(projet_id):
     projet = Projets.query.filter_by(id = projet_id).first()
-    return render_template("ProfileProjet.html", projet=projet, date=date.today())
+
+    form_upload = UploadDocForm()
+
+    return render_template("ProfileProjet.html", projet=projet, date=date.today(), upload_form=form_upload)
 
 @app.route('/projet/<int:projet_id>/jalon', methods=['GET', 'POST'])
 @app.route('/projet/<int:projet_id>/jalon/<int:jalon_id>', methods=['GET', 'POST'])
@@ -110,6 +124,8 @@ def creer_projet():
     members = Members.query.all()
     form.chefDeProjet.choices = [(str(i.id), i.username) for i in members]
 
+    domaines = ['dev_web', 'cyber', 'ia', 'data', 'infra', 'mobile']
+
     if form.validate_on_submit():
         nouveau_projet = Projets(
             titre=form.titre.data,
@@ -120,7 +136,7 @@ def creer_projet():
         db.session.add(nouveau_projet)
 
         nouveau_jalon = Jalons(
-            id=1,
+            idInterne=1,
             titre="Projet terminé",
             descript="Jalon final qui signe la complétion du projet",
             echeance=form.echeance.data,
@@ -128,13 +144,14 @@ def creer_projet():
             projet=nouveau_projet
         )
         db.session.add(nouveau_jalon)
-
-        for domaine in form.domaines.data:
+        for domaine in domaines:
             nouveau_domaine = Domaines(
                 projet=nouveau_projet,
-                domaine=domaine
+                domaine=domaine,
+                niveau=getattr(form, domaine).data
             )
             db.session.add(nouveau_domaine)
+
 
         for intervenant in form.intervenants.data:
             nouvelle_autorisation = Autorisations(
@@ -190,24 +207,96 @@ def modifier_projet(projet_id):
         for inter_id in form.intervenants.data:
             nouvelle_auto = Autorisations(idProjet=projet.id, idIntervenant=int(inter_id))
             db.session.add(nouvelle_auto)
-        for domaine in form.domaines.data:
-            nouveau_domaine = Domaines(idProjet=projet.id, domaine=domaine)
+        for domaine in ['dev_web', 'cyber','ia', 'data', 'infra', 'mobile']:
+            nouveau_domaine = Domaines(
+                projet=projet,
+                domaine=domaine,
+                niveau=getattr(form, domaine).data
+            )
             db.session.add(nouveau_domaine)
-
         db.session.commit()
         flash('Projet mis à jour !', 'success')
         return redirect(url_for('afficherProjet', projet_id=projet.id))
 
-    # 6. Au premier chargement, on coche manuellement les intervenants et domaines actuels
+    # Au premier chargement, on coche manuellement les intervenants et domaines actuels
     if request.method == 'GET':
+        domaines = projet.domaines
+
+        niveaux_map = {d.domaine: d.niveau for d in domaines}
+    
+        liste_codes = ['dev_web', 'cyber', 'ia', 'data', 'infra', 'mobile']
+        
+        for code in liste_codes:
+            # On assigne la valeur trouvée, ou 0 si le domaine n'était pas renseigné
+            if hasattr(form, code):
+                getattr(form, code).data = niveaux_map.get(code, 0)
+
         form.intervenants.data = [str(a.idIntervenant) for a in Autorisations.query.filter_by(idProjet=projet.id).all()]
-        form.domaines.data = [str(d.domaine) for d in Domaines.query.filter_by(idProjet=projet.id).all()]
         form.commanditaire.data = str(projet.commanditaire)
         form.description.data = projet.descript
         form.chefDeProjet.data = projet.chefDeProjet
         form.echeance.data = projet.jalons[-1].echeance
 
     return render_template('CreerProjet.html', form=form, edit_mode=True)
+
+@app.route('/upload/<string:type_entite>/<int:entite_id>', methods=['POST'])
+# @login_required
+def upload_universel(type_entite, entite_id):
+    form = UploadDocForm()
+    
+    if form.validate_on_submit():
+        file = form.document.data
+        filename = secure_filename(file.filename)
+        # Nom unique pour éviter les collisions entre types d'entités
+        unique_name = f"{type_entite}_{entite_id}_{filename}"
+        
+        # Sauvegarde physique
+        file.save(os.path.join(app.config['UPLOAD_FOLDER'], unique_name))
+        
+        # Création du document avec le lien approprié
+        nouveau_doc = Documents(
+            titre=filename,
+            lien=unique_name,
+            dateAjout=date.today()
+        )
+
+        # On lie le document dynamiquement selon le type
+        if type_entite == 'membre':
+            nouveau_doc.idMembre = entite_id
+        elif type_entite == 'intervenant':
+            nouveau_doc.idIntervenant = entite_id
+        elif type_entite == 'client':
+            nouveau_doc.idClient = entite_id
+        elif type_entite == 'projet':
+            nouveau_doc.idProjet = entite_id
+
+        db.session.add(nouveau_doc)
+        db.session.commit()
+        flash(f'Document ajouté au {type_entite} !', 'success')
+
+    # Redirection dynamique vers la page d'où l'on vient
+    # On suppose que tes routes suivent un schéma logique
+    return redirect(request.referrer)
+
+@app.route('/document/supprimer/<int:doc_id>', methods=['POST'])
+# @login_required
+def supprimer_doc(doc_id):
+    document = Documents.query.get_or_404(doc_id)
+    try:
+        chemin_fichier = os.path.join(app.config['UPLOAD_FOLDER'], document.lien)
+        
+        if os.path.exists(chemin_fichier):
+            os.remove(chemin_fichier)
+            
+        db.session.delete(document)
+        db.session.commit()
+        
+        flash('Document supprimé avec succès.', 'success')
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Erreur lors de la suppression : {str(e)}', 'danger')
+
+    return redirect(request.referrer or url_for('accueil'))
 
 @app.route('/clients')
 def clients():

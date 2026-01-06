@@ -39,6 +39,46 @@
             <strong> Date de Début :</strong>
             <span> {{projet.dateDebut}} </span>
         </div>
+
+        <div class="info-item full-width">
+            <strong><i class="fas fa-layer-group"></i> Domaines & Expertises requis :</strong>
+            
+            <div class="skills-summary-grid">
+                {# 1. On crée d'abord un dictionnaire de tous les domaines du projet #}
+                {% set niveaux_projet = {} %}
+                {% for d in projet.domaines %}
+                    {% set _ = niveaux_projet.update({d.domaine: d.niveau}) %}
+                {% endfor %}
+
+                {# 2. Liste de référence #}
+                {% set liste_affichage = [
+                    ('dev_web', 'Développement Web'),
+                    ('cyber', 'Cybersécurité'),
+                    ('ia', 'Intelligence Artificielle'),
+                    ('data', 'Data Science'),
+                    ('infra', 'Infrastructure & Cloud'),
+                    ('mobile', 'Développement Mobile')
+                ] %}
+
+                {# 3. Boucle sur la référence et lecture du dictionnaire #}
+                {% for code, label in liste_affichage %}
+                    {% set niveau = niveaux_projet.get(code, 0) %}
+
+                    {% if niveau > 0 %}
+                    <div class="skill-display-item">
+                        <div class="skill-header">
+                            <span class="skill-label">{{ label }}</span>
+                            <span class="skill-score">{{ niveau }}/5</span>
+                        </div>
+                        <div class="progress-container">
+                            <div class="progress-bar-fill" style="width: {{ (niveau / 5) * 100 }}%;"></div>
+                        </div>
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+
         <div class="info-item">
             <div class="jalons-section">
                 <h3>Planification du projet</h3>
@@ -67,9 +107,11 @@
                                         <a href="{{ url_for('ordonner_jalon', jalon_id=jalon.id, direction='down') }}" class="btn-order">▼</a>
                                     {% endif %}
                                     <a href="{{ url_for('gestion_jalon', projet_id=projet.id, jalon_id=jalon.id) }}">Modifier</a>
-                                    <form action="{{ url_for('supprimer_jalon', jalon_id=jalon.id) }}" method="POST" style="display:inline;">
-                                        <button type="submit" class="btn-delete-jalon" onclick="return confirm('Supprimer ce jalon ?')">Supprimer</button>
-                                    </form>
+                                    {% if projet.jalons | length > 1 %}
+                                        <form action="{{ url_for('supprimer_jalon', jalon_id=jalon.id) }}" method="POST" style="display:inline;">
+                                            <button type="submit" class="btn-delete-jalon" onclick="return confirm('Supprimer ce jalon ?')">Supprimer</button>
+                                        </form>
+                                    {% endif %}
                                 </div>
                             </summary>
                             <div class="jalon-content">
@@ -110,6 +152,31 @@
     
                 <a href="{{ url_for('gestion_jalon', projet_id=projet.id) }}" class="btn-add-jalon">+ Ajouter un jalon</a>
             </div>
+        </div>
+
+        <div class="documents-section">
+            <h3>📂 Documents joints</h3>
+            
+            <div class="documents-list">
+                {% for doc in projet.documents %}
+                <div class="document-card">
+                    <a href="{{ url_for('static', filename='uploads/documents/' + doc.lien) }}" target="_blank" class="document-link">
+                        <span>📄</span> {{ doc.titre }}
+                    </a>
+                    <form action="{{ url_for('supprimer_doc', doc_id=doc.id) }}" method="POST" style="margin:0;">
+                        <button type="submit" class="btn-delete-jalon" style="padding: 2px 8px;">&times;</button>
+                    </form>
+                </div>
+                {% else %}
+                <p style="color: #94a3b8; font-style: italic;">Aucun document pour le moment.</p>
+                {% endfor %}
+            </div>
+
+            <form method="POST" action="{{ url_for('upload_universel', type_entite='projet', entite_id=projet.id) }}" enctype="multipart/form-data" class="upload-wrapper">
+                {{ upload_form.hidden_tag() }}
+                {{ upload_form.document() }}
+                <button type="submit" class="btn-upload">Téléverser</button>
+            </form>
         </div>
 
         <a href="{{ url_for('modifier_projet', projet_id=projet.id) }}" class="btn-edit">
