@@ -33,7 +33,7 @@
                     <th>Nom & Prénom</th>
                     <th>Email</th>
                     <th>Disponibilité</th>
-                    <th>Actions</th>
+                    <th style="text-align: center;">Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -49,8 +49,19 @@
                     </td>
                     <td>
                         <div class="action-links">
-                            <a href="{{ url_for('ModifierIntervenant', intervenant_id=i['id']) }}" class="edit-link">Modifier</a>
-                            <a href="{{ url_for('SupprimerIntervenant', intervenant_id=i['id']) }}" class="delete-link" onclick="return confirm('Êtes-vous sûr de vouloir supprimer cet intervenant ?')">Supprimer</a>
+                            <a href="{{ url_for('ProfilIntervenant', intervenant_id=i['id']) }}" class="btn-view">
+                                Consulter
+                            </a>
+    
+                            <a href="{{ url_for('ModifierIntervenant', intervenant_id=i['id']) }}" class="btn-edit">
+                                Modifier
+                            </a>
+    
+                            <a href="{{ url_for('SupprimerIntervenant', intervenant_id=i['id']) }}" 
+                                class="btn-delete" 
+                                onclick="return confirm('Attention : cela supprimera aussi toutes ses spécialisations. Confirmer ?')">
+                                Supprimer
+                            </a>
                         </div>
                     </td>
                 </tr>
@@ -60,7 +71,7 @@
     </div>
 {% else %}
     <div class="empty-state">
-        <p>Aucun intervenant trouvé dans la base de données.</p>
+        <p>Aucun intervenant trouvé.</p>
     </div>
 {% endif %}
 

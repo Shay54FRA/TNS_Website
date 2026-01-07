@@ -19,7 +19,7 @@
 
 <div class="center-wrapper">
     <div class="form-container">
-        <form method="post" action="/intervenants" class="modern-form">
+        <form method="post" action="{{ url_for('AjouterIntervenants') }}" class="modern-form">
             <div class="form-group">
                 <label>Nom d'utilisateur <span class="required">*</span></label>
                 <input type="text" name="username" placeholder="Pseudo de connexion" required>
