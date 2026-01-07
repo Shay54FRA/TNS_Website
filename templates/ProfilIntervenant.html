@@ -1,0 +1,70 @@
+{% extends "Base.html" %}
+
+{% block title %}Profil de {{ intervenant['prenom'] }}{% endblock %}
+
+{% block css %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='ProfilIntervenant.css') }}">
+{% endblock %}
+
+{% block intervenants %} class="active" {% endblock %}
+
+{% block content %} 
+
+<div class="welcome-section">
+    <h1>Profil de l'intervenant</h1>
+    <p>Consultez les détails et les compétences de ce collaborateur.</p>
+</div>
+
+<hr>
+
+<div class="center-wrapper">
+    <div class="profile-card">
+        <div class="profile-header">
+            <img src="https://ui-avatars.com/api/?name={{ intervenant['prenom'] }}+{{ intervenant['nom'] }}&background=random&size=128" alt="Avatar" class="profile-avatar">
+            <div class="profile-identity">
+                <h2>{{ intervenant['prenom'] }} {{ intervenant['nom'] }}</h2>
+                <span class="status-badge {{ 'active' if intervenant['disponible'] else 'completed' }}">
+                    {{ 'Disponible' if intervenant['disponible'] else 'Indisponible' }}
+                </span>
+            </div>
+        </div>
+
+        <div class="profile-body">
+            <div class="info-section">
+                <h3>Informations de contact</h3>
+                <div class="info-item">
+                    <span class="label">Nom d'utilisateur :</span>
+                    <span class="value">{{ intervenant['username'] }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Email :</span>
+                    <span class="value">{{ intervenant['email'] }}</span>
+                </div>
+            </div>
+
+            <div class="info-section">
+                <h3>Spécialisations</h3>
+                <div class="specializations-container">
+                    {% if specialisations %}
+                        {% for spec in specialisations %}
+                            <div class="spec-tag">
+                                <span class="domaine">{{ spec.domaine }}</span>
+                                <span class="divider">|</span>
+                                <span class="niveau">Niv. {{ spec.niveau }}</span>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="no-data">Aucune spécialisation renseignée.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="profile-footer">
+            <a href="{{ url_for('ModifierIntervenant', intervenant_id=intervenant['id']) }}" class="btn-save" style="text-align: center; text-decoration: none;">Modifier le profil</a>
+            <a href="{{ url_for('intervenants') }}" class="btn-cancel" style="text-align: center;">Retour à la liste</a>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

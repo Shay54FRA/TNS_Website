@@ -1,47 +1,57 @@
-{% extends "Base.html"%}
+{% extends "Base.html" %}
 
-{% block intervenants%} class="active" {% endblock %}
+{% block title %}Ajouter un intervenant{% endblock %}
 
-{% block title %}AjouterIntervenants{% endblock %}
+{% block css %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='Intervenants.css') }}">
+{% endblock %}
+
+{% block intervenants %} class="active" {% endblock %}
 
 {% block content %} 
 
+<div class="welcome-section">
+    <h1>Ajouter un intervenant</h1>
+    <p>Remplissez les informations ci-dessous pour créer un nouveau profil.</p>
+</div>
 
+<hr>
 
-<body>
+<div class="center-wrapper">
+    <div class="form-container">
+        <form method="post" action="{{ url_for('AjouterIntervenants') }}" class="modern-form">
+            <div class="form-group">
+                <label>Nom d'utilisateur <span class="required">*</span></label>
+                <input type="text" name="username" placeholder="Pseudo de connexion" required>
+            </div>
 
-<h1>Ajouter un intervenant</h1>
+            <div class="form-group">
+                <label>Mot de passe <span class="required">*</span></label>
+                <input type="password" name="mdp" placeholder="Mot de passe sécurisé" required>
+            </div>
 
-<form method="post" action="/intervenants">
-    <label>Nom d'utilisateur* :</label><br>
-    <input type="text" name="username" required><br><br>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Nom</label>
+                    <input type="text" name="nom" placeholder="Nom">
+                </div>
+                <div class="form-group">
+                    <label>Prénom</label>
+                    <input type="text" name="prenom" placeholder="Prénom">
+                </div>
+            </div>
 
-    <label>Mot de passe* :</label><br>
-    <input type="password" name="mdp" required><br><br>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" name="email" placeholder="adresse@email.com">
+            </div>
 
-    <label>Nom :</label><br>
-    <input type="text" name="nom"><br><br>
-
-    <label>Prénom :</label><br>
-    <input type="text" name="prenom"><br><br>
-
-    <label>Email :</label><br>
-    <input type="email" name="email"><br><br>
-
-    <button type="submit">Enregistrer</button>
-</form>
-
-<br>
-<form action="/intervenants" method="get">
-    <button type="submit">Annuler</button>
-</form>
-
-</body>
-
-
-
-
-
-
+            <div class="form-actions">
+                <button type="submit" class="btn-save">Enregistrer l'intervenant</button>
+                <a href="/intervenants" class="btn-cancel">Annuler</a>
+            </div>
+        </form>
+    </div>
+</div>
 
 {% endblock %}

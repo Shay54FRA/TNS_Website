@@ -1,0 +1,126 @@
+.matching-container { padding: 40px; max-width: 1000px; margin: auto; }
+
+.results-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.match-card {
+    background: white;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    padding: 20px;
+    border: 1px solid #e2e8f0;
+    transition: all 0.3s ease;
+}
+
+.match-card:hover { transform: scale(1.01); box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
+
+.match-score {
+    background: var(--primary);
+    color: white;
+    padding: 15px;
+    border-radius: 10px;
+    text-align: center;
+    min-width: 100px;
+    margin-right: 25px;
+}
+
+.score-number { display: block; font-size: 1.8rem; font-weight: 800; }
+.score-label { font-size: 0.7rem; text-transform: uppercase; opacity: 0.9; }
+
+.match-info { flex-grow: 1; }
+
+.match-tags .tag {
+    font-size: 0.75rem;
+    padding: 2px 8px;
+    background: #f1f5f9;
+    border-radius: 4px;
+    margin-right: 5px;
+    color: #64748b;
+}
+
+.match-tags .tag.hit {
+    background: #dcfce7;
+    color: #16a34a;
+    font-weight: bold;
+}
+
+.btn-match {
+    background: #1e293b;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.hub-container {
+    max-width: 900px;
+    margin: 50px auto;
+    text-align: center;
+}
+
+.hub-title {
+    color: #1e293b;
+    margin-bottom: 40px;
+    font-size: 2rem;
+}
+
+.hub-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+}
+
+.hub-card {
+    background: white;
+    padding: 40px 30px;
+    border-radius: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+    border: 1px solid #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.hub-icon {
+    width: 70px;
+    height: 70px;
+    background: #eff6ff;
+    color: #3b82f6;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.8rem;
+    margin-bottom: 20px;
+}
+
+.hub-select {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    margin: 20px 0;
+    font-family: inherit;
+}
+
+.btn-hub {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 8px;
+    background: #3b82f6;
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.btn-hub:hover { background: #2563eb; }
+.btn-secondary { background: #1e293b; }
+.btn-secondary:hover { background: #0f172a; }

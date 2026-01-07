@@ -1,57 +1,78 @@
-{% extends "Base.html"%}
-
-{% block intervenants%} class="active" {% endblock %}
+{% extends "Base.html" %}
 
 {% block title %}Intervenants{% endblock %}
 
+{% block css %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='Intervenants.css') }}">
+{% endblock %}
+
+{% block intervenants %} class="active" {% endblock %}
+
 {% block content %} 
-<body>
-    <div class="welcome-section">
-        <h1>Gestion des intervenants</h1>
-        <p>Modifiez la liste des intervenants de vos projets.</p>
-    </div>
+<div class="welcome-section">
+    <h1>Gestion des intervenants</h1>
+    <p>Modifiez la liste des intervenants de vos projets.</p>
+</div>
+
 <hr>
 
+<div class="header-actions">
+    <a href="{{ url_for('AjouterIntervenants') }}" class="btn-create">
+        <span class="icon">+</span> Ajouter un intervenant
+    </a>
+</div>
 
-<!-- BOUTON POUR AFFICHER LE FORMULAIRE -->
-<a href="{{ url_for('AjouterIntervenants') }}"> Ajouter un intervenant</a>
-
-
-<h1>Liste des intervenants</h1>
+<h2>Liste des intervenants</h2>
 
 {% if intervenants %}
-    <table border="1" cellpadding="5" cellspacing="0">
-        <thead>
-            <tr>
-                <th>Username</th>
-                <th>Nom</th>
-                <th>Prénom</th>
-                <th>Email</th>
-                <th>Disponible</th>
-                <th>Action</th>
-
-            </tr>
-        </thead>
-        <tbody>
-            {% for i in intervenants %}
-            <tr>
-                <td>{{ i['username'] }}</td>
-                <td>{{ i['nom'] }}</td>
-                <td>{{ i['prenom'] }}</td>
-                <td>{{ i['email'] }}</td>
-                <td>{{ 'Oui' if i['disponible'] else 'Non' }}</td>
-                <td><a href="{{ url_for('SupprimerIntervenant', intervenant_id=i['id']) }}">Supprimer</a> <a href="{{ url_for('ModifierIntervenant', intervenant_id=i['id']) }}">Modifier</a></td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Nom & Prénom</th>
+                    <th>Email</th>
+                    <th>Disponibilité</th>
+                    <th style="text-align: center;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for i in intervenants %}
+                <tr>
+                    <td><strong>{{ i['username'] }}</strong></td>
+                    <td>{{ i['nom'] }} {{ i['prenom'] }}</td>
+                    <td>{{ i['email'] }}</td>
+                    <td>
+                        <span class="status-badge {{ 'active' if i['disponible'] else 'completed' }}">
+                            {{ 'Disponible' if i['disponible'] else 'Indisponible' }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="action-links">
+                            <a href="{{ url_for('ProfilIntervenant', intervenant_id=i['id']) }}" class="btn-view">
+                                Consulter
+                            </a>
+    
+                            <a href="{{ url_for('ModifierIntervenant', intervenant_id=i['id']) }}" class="btn-edit">
+                                Modifier
+                            </a>
+    
+                            <a href="{{ url_for('SupprimerIntervenant', intervenant_id=i['id']) }}" 
+                                class="btn-delete" 
+                                onclick="return confirm('Attention : cela supprimera aussi toutes ses spécialisations. Confirmer ?')">
+                                Supprimer
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 {% else %}
-    <p>Aucun intervenant trouvé.</p>
+    <div class="empty-state">
+        <p>Aucun intervenant trouvé.</p>
+    </div>
 {% endif %}
-
-
-
-</body>
-</html>
 
 {% endblock %}

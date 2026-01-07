@@ -9,6 +9,7 @@ from flask_login import login_user, logout_user, login_required, current_user
 from app import app, db, login_manager
 from werkzeug.utils import secure_filename
 from werkzeug.security import check_password_hash, generate_password_hash
+from models.specialisations import Specialisations 
 
 
 
@@ -276,7 +277,7 @@ def gestion_jalon(projet_id, jalon_id=None):
     if form.validate_on_submit():
         if not jalon:
             # AJOUT : Le nouvel ID sera automatiquement le plus grand (dernier dans l'ordre)
-            jalon = Jalons(idProjet=projet.id)
+            jalon = Jalons(idProjet=projet.id, idCreateur=current_user.id)
         
         form.populate_obj(jalon)
         jalon.echeance = form.echeance.data
@@ -638,55 +639,85 @@ def intervenants():
     conn = sqlite3.connect(BDD)
     conn.row_factory = sqlite3.Row
     cursor = conn.cursor()
-
-    # Ici on récupère TOUS les intervenants 
     cursor.execute("SELECT * FROM intervenants ORDER BY id DESC")
     tous_les_intervenants = cursor.fetchall()
 
     conn.close()
     return render_template('Intervenants.html', intervenants=tous_les_intervenants)
+
+@app.route('/SupprimerIntervenant/<int:intervenant_id>')
+def SupprimerIntervenant(intervenant_id):
+    try:
+        from specialisations import Specialisations
+        Specialisations.query.filter_by(id=intervenant_id).delete()
+        db.session.commit()
+    except Exception as e:
+        print(f"Info: Pas de spécialités à supprimer ou erreur : {e}")
+        db.session.rollback()
+
+    conn = sqlite3.connect(BDD)
+    cursor = conn.cursor()
+    cursor.execute("DELETE FROM intervenants WHERE id = ?", (intervenant_id,))
+    conn.commit()
+    conn.close()
     
-@app.route('/SupprimerIntervenant',  methods=['GET', 'POST'])
-def SupprimerIntervenant():
-    if request.method == 'POST':
-        intervenant_id = request.form.get('intervenant_id')
-        if intervenant_id:
-            conn = sqlite3.connect(BDD)
-            cursor = conn.cursor()
-            cursor.execute("DELETE FROM intervenants WHERE id = ?", (intervenant_id,))
-            conn.commit()
-            conn.close()
     return redirect(url_for('intervenants'))
+
+@app.route('/ProfilIntervenant/<int:intervenant_id>', methods=['GET'])
+def ProfilIntervenant(intervenant_id):
+    conn = sqlite3.connect(BDD)
+    conn.row_factory = sqlite3.Row
+    cursor = conn.cursor()
+    cursor.execute("SELECT * FROM intervenants WHERE id = ?", (intervenant_id,))
+    intervenant = cursor.fetchone()
+    conn.close()
+    specs = Specialisations.query.filter_by(id=intervenant_id).all()
+    
+    return render_template('ProfilIntervenant.html', 
+                           intervenant=intervenant, 
+                           specialisations=specs)
 
 @app.route('/ModifierIntervenant/<int:intervenant_id>', methods=['GET', 'POST'])
 def ModifierIntervenant(intervenant_id):
-    if request.method == 'GET':
-        conn = sqlite3.connect(BDD)
-        conn.row_factory = sqlite3.Row
-        cursor = conn.cursor()
-        cursor.execute("SELECT * FROM intervenants WHERE id = ?", (intervenant_id,))
-        intervenant = cursor.fetchone()
-        conn.close()
-        return render_template('ModifierIntervenant.html', intervenant=intervenant)
+    conn = sqlite3.connect(BDD)
+    conn.row_factory = sqlite3.Row
+    cursor = conn.cursor()
+
     if request.method == 'POST':
-        intervenant_id = request.form.get('intervenant_id')
+        username = request.form.get('username')
         nom = request.form.get('nom')
         prenom = request.form.get('prenom')
         email = request.form.get('email')
-        disponible = True if request.form.get('disponible') else False
+        mdp = request.form.get('mdp')
+        disponible = 1 if request.form.get('disponible') else 0
 
-        if intervenant_id:
-            conn = sqlite3.connect(BDD)
-            cursor = conn.cursor()
-            cursor.execute('''
-                UPDATE intervenants
-                SET nom = ?, prenom = ?, email = ?, disponible = ?
-                WHERE id = ?
-            ''', (nom, prenom, email, disponible, intervenant_id))
-            conn.commit()
-            conn.close()
-        return redirect('/intervenants')
-    return render_template('ModifierIntervenant.html', intervenant=intervenant)
+        if mdp:
+            cursor.execute("UPDATE intervenants SET username=?, nom=?, prenom=?, email=?, mdp=?, disponible=? WHERE id=?", 
+                           (username, nom, prenom, email, mdp, disponible, intervenant_id))
+        else:
+            cursor.execute("UPDATE intervenants SET username=?, nom=?, prenom=?, email=?, disponible=? WHERE id=?", 
+                           (username, nom, prenom, email, disponible, intervenant_id))
+
+        skills_list = ['IA', 'HTML', 'CSS', 'JAVA', 'Python', 'SQL', 'JS', 'Git']
+        for skill in skills_list:
+            niveau = request.form.get(f'skill_{skill}')
+            if niveau is not None:
+                cursor.execute("DELETE FROM specialisations WHERE id = ? AND domaine = ?", (intervenant_id, skill))
+                if int(niveau) > 0:
+                    cursor.execute("INSERT INTO specialisations (id, domaine, niveau) VALUES (?, ?, ?)", 
+                                 (intervenant_id, skill, int(niveau)))
+        
+        conn.commit()
+        conn.close()
+        return redirect(url_for('intervenants'))
+
+    cursor.execute("SELECT * FROM intervenants WHERE id = ?", (intervenant_id,))
+    intervenant = cursor.fetchone()
+    cursor.execute("SELECT domaine, niveau FROM specialisations WHERE id = ?", (intervenant_id,))
+    specialisations = cursor.fetchall()
+    conn.close()
+    
+    return render_template('ModifierIntervenant.html', intervenant=intervenant, specialisations=specialisations)
 
 @app.route('/AjouterIntervenants', methods=['GET', 'POST'])
 def AjouterIntervenants():
@@ -696,7 +727,7 @@ def AjouterIntervenants():
         nom = request.form.get('nom')
         prenom = request.form.get('prenom')
         email = request.form.get('email')
-        disponible = True if request.form.get('disponible') else False
+        disponible = 1 if request.form.get('disponible') else 0
 
         
         if username and mdp:
@@ -799,6 +830,7 @@ def user():
                            liste_domaines=L_domaines,
                            user_skills=user_skills)
 
+
 @app.route('/intervenant', methods=['GET', 'POST'])
 def gestion_intervenants():
     afficher_formulaire = False
@@ -832,3 +864,86 @@ def gestion_intervenants():
     return render_template('intervenant.html',
                            intervenants=intervenants,
                            afficher_formulaire=afficher_formulaire)
+
+@app.route('/matching-hub')
+@login_required
+def matching_hub():
+    # On récupère tous les intervenants pour le premier choix
+    intervenants = Intervenants.query.order_by(Intervenants.nom).all()
+    
+    # On récupère seulement les projets non terminés pour le deuxième choix
+    projets_actifs = Projets.query.filter(Projets.dateFin == None).all()
+    
+    return render_template('MatchingHub.html', 
+                           intervenants=intervenants, 
+                           projets=projets_actifs)
+
+# --- SENS A : Intervenant cherche Projets ---
+@app.route('/matching/intervenant/<int:id_id>')
+def matching_intervenant(id_id):
+    intervenant = Intervenants.query.get_or_404(id_id)
+    comp_interv = {s.domaine: s.niveau for s in intervenant.specialisations}
+    
+    # Exclusion et filtrage
+    deja_pris = [a.idProjet for a in Autorisations.query.filter_by(idIntervenant=id_id).all()]
+    projets = Projets.query.filter(Projets.dateFin == None, ~Projets.id.in_(deja_pris)).all()
+    
+    results = []
+    for p in projets:
+        score = sum(comp_interv.get(d.domaine, 0) * d.niveau for d in p.domaines)
+        if score > 0:
+            results.append({
+                'obj': p, # L'objet trouvé est un Projet
+                'score': score,
+                'titre': p.titre,
+                'sous_titre': p.commanditaire,
+                'tags': [{'code': d.domaine, 'niv': d.niveau, 'match': d.domaine in comp_interv} for d in p.domaines],
+                'route_assign': url_for('assigner', p_id=p.id, i_id=intervenant.id)
+            })
+    
+    return render_template('Matching.html', type='projet', source=intervenant, results=sorted(results, key=lambda x: x['score'], reverse=True))
+
+# --- SENS B : Projet cherche Intervenants ---
+@app.route('/matching/projet/<int:p_id>')
+def matching_projet(p_id):
+    projet = Projets.query.get_or_404(p_id)
+    besoins = {d.domaine: d.niveau for d in projet.domaines}
+    
+    deja_presents = [a.idIntervenant for a in Autorisations.query.filter_by(idProjet=p_id).all()]
+    candidats = Intervenants.query.filter(~Intervenants.id.in_(deja_presents)).all()
+    
+    results = []
+    for c in candidats:
+        specialisations = {s.domaine: s.niveau for s in c.specialisations}
+        score = sum(specialisations.get(code, 0) * niv_req for code, niv_req in besoins.items())
+        if score > 0:
+            results.append({
+                'obj': c, # L'objet trouvé est un Intervenant
+                'score': score,
+                'titre': f"{c.nom} {c.prenom}",
+                'sous_titre': "Intervenant externe",
+                'tags': [{'code': s.domaine, 'niv': s.niveau, 'match': s.domaine in besoins} for s in c.specialisations],
+                'route_assign': url_for('assigner', p_id=projet.id, i_id=c.id)
+            })
+            
+    return render_template('Matching.html', type='intervenant', source=projet, results=sorted(results, key=lambda x: x['score'], reverse=True))
+
+@app.route('/assigner/<int:p_id>/<int:i_id>', methods=['POST'])
+def assigner(p_id, i_id):
+    nouvelle_auth = Autorisations(idProjet=p_id, idIntervenant=i_id)
+    db.session.add(nouvelle_auth)
+    db.session.commit()
+    flash("L'intervenant a été assigné avec succès !")
+    return redirect(url_for('matching_hub'))
+
+@app.errorhandler(404)
+def page_not_found(e):
+    return render_template('404.html'), 404
+
+@app.errorhandler(403)
+def unauthorized_page(e):
+    return render_template('403.html'), 403
+
+@app.errorhandler(500)
+def server_error(e):
+    return render_template('500.html'), 500
