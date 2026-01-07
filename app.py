@@ -6,6 +6,7 @@ from database import db
 import sqlite3
 from models import Members, Intervenants, Projets, Clients, Jalons, Specialisations, Autorisations, DocsIntervenants, DocsMembers, DocsProjets, DomainesMembers, Documents
 from werkzeug.utils import secure_filename
+from werkzeug.security import generate_password_hash
 from flask_login import LoginManager
 UPLOAD_FOLDER = "static/uploads/documents"
 
@@ -26,24 +27,6 @@ os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 BDD = "instance/database.db"
 
-"""
-def init_db():
-    # Connexion au fichier de base de données
-    conn = sqlite3.connect('database.db')
-    cursor = conn.cursor()
-    
-    # Lecture du fichier .sql
-    with open('db.sql', 'r') as f:
-        sql_script = f.read()
-    
-    # Exécution de toutes les commandes SQL du fichier
-    cursor.executescript(sql_script)
-    
-    conn.commit()
-    conn.close()
-
-init_db()
-"""
 
 # Initialisation BDD
 db.init_app(app)
@@ -121,32 +104,39 @@ with app.app_context():
     ]
 
     if Intervenants.query.count() == 0:
+
         for username, mdp, nom, prenom, email, dispo in intervenants_data:
+
             nouveau_inter = Intervenants(
                 username=username,
-                mdp=mdp,
+                mdp=generate_password_hash(mdp), # On hache le mot de passe
                 nom=nom,
                 prenom=prenom,
                 email=email,
                 disponible=dispo
             )
+
             db.session.add(nouveau_inter)
-        
+
         db.session.commit()
     
+
     if Members.query.count() == 0:
+
         for username, mdp, nom, prenom, email, tel, statut in members_data:
+
             nouveau_member = Members(
                 username=username,
-                mdp=mdp,
+                mdp=generate_password_hash(mdp), # On hache le mot de passe
                 nom=nom,
                 prenom=prenom,
                 email=email,
                 tel=tel,
                 statut=statut
             )
+
             db.session.add(nouveau_member)
-        
+
         db.session.commit()
 
     if Clients.query.count() == 0:
@@ -202,89 +192,9 @@ with app.app_context():
 # BASE DE DONNEES (reste ici car utilisé par la fonction connexion)
 BDD = "instance/database.db"
 
-"""
-@app.route('/', methods=['GET','POST'])
-def connexion():
-
-    # INITIALISATION :
-    error = ''
-    
-    if request.method == 'POST':  # si on a cliqué sur le bouton pour se connecter
-
-        # RECUPERATION IDENTIFIANT + MDP
-        username = request.form['user'] # recuperation depuis input dans balise <form>
-        motdepasse = request.form['password']
-        
-        # CONNEXION A LA BDD
-        connexion_db = sqlite3.connect(BDD)
-
-        curseur = connexion_db.cursor() # curseur qui va permettre de parcourir la bdd
-        
-        # cherche si l'identifiant et le mot de passe sont corrects
-        curseur.execute('SELECT * FROM members WHERE username=? AND mdp=?', (username, motdepasse))
-        resultat = curseur.fetchone()  # prend la première ligne trouvée, si trouvée -> resultat = True sinon False
-
-        # mais si on voulait avoir toutes les lignes où on a id et mdp -> utiliser méthode fetchall()
-
-        # FERMETURE DE LA BDD
-        connexion_db.close()
-        
-        if resultat:
-            # ON ENREGISTRE LES INFOS DANS LA SESSION
-            session['username'] = resultat[1] 
-
-        # On récupère le prénom qui est en 5ème position (index 4)
-            # On vérifie si resultat[4] n'est pas None
-            if resultat[4]:
-                session['prenom'] = resultat[4]
-            else:
-                session['prenom'] = resultat[1] # Par défaut, on prend l'username
-
-            return render_template('Accueil.html',prenom=session['prenom'])  # si tout est bon on va sur la page d'accueil
-        
-        else:
-            error = 'Identifiant ou mot de passe incorrect.'
-    
-    return render_template('Connexion.html', error=error)
-"""
 
 # Importer les routes
 from routes import *
-
-
-@app.route('/intervenant', methods=['GET', 'POST'])
-def gestion_intervenants():
-    afficher_formulaire = False
-
-    if request.method == 'POST':
-        username = request.form.get('username')
-        mdp = request.form.get('mdp')
-        nom = request.form.get('nom')
-        prenom = request.form.get('prenom')
-        email = request.form.get('email')
-        disponible = True if request.form.get('disponible') else False
-
-        if username and mdp:  # obligatoire
-            nouvel_intervenant = Intervenants(
-                username=username,
-                mdp=mdp,
-                nom=nom,
-                prenom=prenom,
-                email=email,
-                disponible=disponible
-            )
-            db.session.add(nouvel_intervenant)
-            db.session.commit()
-
-        return redirect('/intervenant')
-
-    if request.args.get('action') == 'ajouter':
-        afficher_formulaire = True
-
-    intervenants = Intervenants.query.all()
-    return render_template('intervenant.html',
-                           intervenants=intervenants,
-                           afficher_formulaire=afficher_formulaire)
 
 
 if __name__ == '__main__':

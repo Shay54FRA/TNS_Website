@@ -1,6 +1,6 @@
-from flask import Flask, render_template, redirect, url_for, request, session, flash
+from flask import Flask, render_template, redirect, url_for, request, session, flash, jsonify, send_from_directory
 import sqlite3
-from models import Projets, Intervenants, Autorisations, Jalons, Members, Clients, Domaines, Specialisations, User, DocsProjets, DocsMembers, DocsIntervenants, DomainesMembers, Documents
+from models import Projets, Intervenants, Autorisations, Jalons, Members, Clients, Domaines, Specialisations, User, DomainesMembers, Documents
 from forms import NouveauProjetForm, JalonForm, UploadDocForm
 from database import db
 from datetime import date, datetime
@@ -8,6 +8,7 @@ import os
 from flask_login import login_user, logout_user, login_required, current_user
 from app import app, db, login_manager
 from werkzeug.utils import secure_filename
+from werkzeug.security import check_password_hash, generate_password_hash
 from models.specialisations import Specialisations 
 
 
@@ -15,6 +16,22 @@ from models.specialisations import Specialisations
 # Base De Données
 BDD = "instance/database.db"
 
+# FONCTIONS :
+def role_user():
+    """
+    Fonction pour avoir le rôle d'un user (trésorier,... si user = member, et intervenant si user=intervenant)
+    """
+    if current_user.role == 'member':
+        member = Members.query.filter_by(id=current_user.id).first()
+        statut = member.statut # président, trésorier,...
+    else :
+        inter = Intervenants.query.filter_by(id=current_user.id).first()
+        statut = 'intervenant'
+    return statut
+
+
+
+# ROUTES
 @app.context_processor
 def inject_user():
     """
@@ -23,10 +40,12 @@ def inject_user():
 
     if current_user.is_authenticated:
 
+        statut = role_user()
+
         return {
             'prenom': current_user.prenom,
             'nom': current_user.nom,
-            'statut': current_user.role
+            'statut': statut
         }
     
     return {}
@@ -54,32 +73,39 @@ def load_user(user_id):
 # ROUTE POUR CONNEXION
 @app.route('/', methods=['GET','POST'])
 def connexion():
+
     error = ''
+
     if request.method == 'POST':
+
         username = request.form['user']
         motdepasse = request.form['password']
+
         conn = sqlite3.connect(BDD)
         cur = conn.cursor()
         
         # Vérification members
-        cur.execute('SELECT id, username, nom, prenom FROM members WHERE username=? AND mdp=?', (username, motdepasse))
-        result = cur.fetchone()
-        if result:
-            user = User(result[0], result[1], result[2], result[3], "member")
+        member_db = Members.query.filter_by(username=username).first()
+
+        if member_db and check_password_hash(member_db.mdp, motdepasse):
+
+            user = User(member_db.id, member_db.username, member_db.nom, member_db.prenom, "member")
             login_user(user)
-            conn.close()
+
             return redirect(url_for('accueil'))
-        
-        # Vérification intervenants
-        cur.execute('SELECT id, username, nom, prenom FROM intervenants WHERE username=? AND mdp=?', (username, motdepasse))
-        result = cur.fetchone()
-        conn.close()
-        if result:
-            user = User(result[0], result[1], result[2], result[3], "intervenant")
+
+        # Vérification dans la table Intervenants
+        inter_db = Intervenants.query.filter_by(username=username).first()
+
+        if inter_db and check_password_hash(inter_db.mdp, motdepasse):
+
+            user = User(inter_db.id, inter_db.username, inter_db.nom, inter_db.prenom, "intervenant")
             login_user(user)
+            
             return redirect(url_for('accueil'))
 
         error = 'Identifiant ou mot de passe incorrect.'
+
     return render_template('Connexion.html', error=error)
 
 @app.route('/deconnexion')
@@ -92,69 +118,115 @@ def deconnexion():
 @app.route('/accueil')
 @login_required
 def accueil():
+
     user_id = current_user.id
+    today = datetime.now().date()
 
-    # 1. Projet le plus récent de l'utilisateur
-    projet_recent = Projets.query.filter_by(chefDeProjet=user_id).order_by(Projets.id.desc()).first()
+    #RÉCUPÉRATION DE TOUS LES PROJETS
+    projets_intervenant_ids = [a.idProjet for a in Autorisations.query.filter_by(idIntervenant=user_id).all()]
 
-    # 2. Client associé au projet récent
-    client_recent = Clients.query.get(projet_recent.commanditaire) if projet_recent else None
+    projets_bruts = Projets.query.filter((Projets.chefDeProjet == user_id) | (Projets.id.in_(projets_intervenant_ids))).all()
 
-    # 3. Gestion du jalon actuel pour la carte d'accueil
-    jalon_actuel = None
-    date_limite_jalon = None
+    projets_utilisateur = []
+    
+    for p in projets_bruts:
+
+        # Trouver le jalon le plus lointain pour la date de fin du projet
+        dernier_jalon = Jalons.query.filter_by(idProjet=p.id).order_by(Jalons.echeance.desc()).first()
+        
+        # Stockage de la date réelle pour le tri
+        p.date_fin_reelle = dernier_jalon.echeance if dernier_jalon else datetime.max.date()
+
+        # Formatage pour le tableau
+        p.date_fin_formatee = dernier_jalon.echeance.strftime('%d %b %Y') if dernier_jalon else "Non définie"
+        
+        projets_utilisateur.append(p)
+
+    # Tri de la liste complète par deadline la plus proche
+    projets_utilisateur.sort(key=lambda projet: projet.date_fin_reelle) # Pour chaque projet dans la liste, on regarde sa propriété date_fin_reelle et on l'utilise pour le classement
+
+    # DÉFINITION DU PROJET LE PLUS URGENT
+    # On prend le premier de la liste triée
+    projet_urgent = projets_utilisateur[0] if projets_utilisateur else None
+
+    # CLIENT ET JALON ASSOCIÉS AU PROJET URGENT
+    client_recent = None
     jalon_actuel_obj = None
+    jalon_actuel_titre = "Aucun jalon"
+    date_limite_jalon = None
 
-    if projet_recent:
-        # On récupère le prochain jalon à venir (le plus proche dans le futur ou le premier trouvé)
-        jalon_actuel_obj = Jalons.query.filter_by(idProjet=projet_recent.id).order_by(Jalons.echeance.asc()).first()
+    # INITIALISATION VARIABLES POUR BADGES
+    badge_jalon = "Aucun"
+    couleur_badge_jalon = 'badge purple'
+    badge_projet = "Aucun"
+    couleur_badge_projet = "badge purple"
+
+
+    if projet_urgent:
+
+        # CALCUL DU BADGE DU PROJET 
+        date_fin_p = projet_urgent.date_fin_reelle
+
+        if isinstance(date_fin_p, datetime):
+            date_fin_p = date_fin_p.date()
+
+        diff_projet = (date_fin_p - today).days
+
+        if diff_projet < 0: # date dépassée
+            badge_projet = "En retard"
+            couleur_badge_projet = "badge red"
+
+        elif diff_projet <= 3: # moins de 3 jours restant
+            badge_projet = "Urgent"
+            couleur_badge_projet = "badge orange"
+
+        else:
+            badge_projet = "En cours"
+            couleur_badge_projet = "badge green"
+
+        # CLIENT 
+        client_recent = Clients.query.get(projet_urgent.commanditaire)
+
+        # JALON
+        jalon_actuel_obj = Jalons.query.filter_by(idProjet=projet_urgent.id).order_by(Jalons.echeance.asc()).first()
 
         if jalon_actuel_obj:
-            jalon_actuel = jalon_actuel_obj.titre
+
+            jalon_actuel_titre = jalon_actuel_obj.titre
             date_limite_jalon = jalon_actuel_obj.echeance
+            
+            # CALCUL DU BADGE DU JALON
+            echeance_j = date_limite_jalon
+            if isinstance(echeance_j, datetime):
+                echeance_j = echeance_j.date()
 
-    # 4. Calcul du badge d'urgence
-    badge_jalon = None
-    couleur_badge_jalon = 'badge purple'
+            diff_jalon = (echeance_j - today).days
 
-    if date_limite_jalon:
-        echeance_date = date_limite_jalon
-        if isinstance(date_limite_jalon, datetime):
-            echeance_date = date_limite_jalon.date()
+            if diff_jalon < 0:
+                badge_jalon = "En retard"
+                couleur_badge_jalon = 'badge red'
 
-        today = datetime.now().date()
-        jours_restants = (echeance_date - today).days
+            elif diff_jalon <= 3:
+                badge_jalon = "Urgent"
+                couleur_badge_jalon = 'badge orange'
 
-        if jours_restants <= 3:
-            badge_jalon = "Urgent"
-            couleur_badge_jalon = 'badge orange'
-        else:
-            badge_jalon = "Non Urgent"
-            couleur_badge_jalon = 'badge green'
-
-    # 5. Récupération de TOUS les projets avec calcul de la date de fin
-    projets_utilisateur = Projets.query.filter_by(chefDeProjet=user_id).order_by(Projets.id.desc()).all()
-
-    for p in projets_utilisateur:
-        # On cherche le jalon qui a l'échéance la plus lointaine pour ce projet
-        dernier_jalon = Jalons.query.filter_by(idProjet=p.id).order_by(Jalons.echeance.desc()).first()
-        if dernier_jalon:
-            # On formate la date proprement (ex: 08 Jan 2026)
-            p.date_fin_formatee = dernier_jalon.echeance.strftime('%d %b %Y')
-        else:
-            p.date_fin_formatee = "Non définie"
+            else:
+                badge_jalon = "En cours"
+                couleur_badge_jalon = 'badge green'
 
     return render_template(
         'Accueil.html',
-        projet=projet_recent,
+        prenom=current_user.prenom,
+        projet=projet_urgent,
         client=client_recent,
-        user=current_user,
-        jalon_actuel=jalon_actuel,
-        date_limite_jalon=date_limite_jalon,
+        jalon_actuel=jalon_actuel_titre,
+        date_limite_jalon=date_limite_jalon.strftime('%d/%m/%Y') if date_limite_jalon else "N/A",
         badge_jalon=badge_jalon,
-        couleur_badge=couleur_badge_jalon,
+        couleur_badge=couleur_badge_jalon,      
+        badge_projet=badge_projet,               
+        couleur_badge_projet=couleur_badge_projet,
         jalon=jalon_actuel_obj,
-        projets_utilisateur=projets_utilisateur
+        projets_utilisateur=projets_utilisateur,
     )
 
 
@@ -172,13 +244,13 @@ def afficherProjet_depuis_Accueil(projet_id):
 @app.route('/projets')
 @login_required
 def projets():
-    liste_projets = Projets.query.all()
+    liste_projets = Projets.query.all() # On récupère tous les projets
 
     for projet in liste_projets:
         total = len(projet.jalons)
         if total > 0:
             termines = len([j for j in projet.jalons if j.validation])
-            projet.pourcentage = int((termines / total) * 100)
+            projet.pourcentage = int((termines / total) * 100) # Déterminer le pourcentage de complétion de chacun
         else:
             projet.pourcentage = 0
 
@@ -210,7 +282,7 @@ def gestion_jalon(projet_id, jalon_id=None):
         form.populate_obj(jalon)
         jalon.echeance = form.echeance.data
         nbjalons = len(projet.jalons)
-        jalon.idInterne = nbjalons+1
+        jalon.idInterne = nbjalons+1 #On le place d'office en dernier
         
         db.session.add(jalon)
         db.session.commit()
@@ -263,7 +335,7 @@ def valider_jalon(jalon_id):
 @login_required
 def supprimer_jalon(jalon_id):
     jalon = Jalons.query.get_or_404(jalon_id)
-    p_id = jalon.idProjet
+    p_id = jalon.idProjet # Pour rediriger vers la bonne page
     db.session.delete(jalon)
     db.session.commit()
     return redirect(url_for('afficherProjet', projet_id=p_id))
@@ -408,7 +480,7 @@ def modifier_projet(projet_id):
     return render_template('CreerProjet.html', form=form, edit_mode=True)
 
 @app.route('/upload/<string:type_entite>/<int:entite_id>', methods=['POST'])
-# @login_required
+@login_required
 def upload_universel(type_entite, entite_id):
     form = UploadDocForm()
     
@@ -443,11 +515,10 @@ def upload_universel(type_entite, entite_id):
         flash(f'Document ajouté au {type_entite} !', 'success')
 
     # Redirection dynamique vers la page d'où l'on vient
-    # On suppose que tes routes suivent un schéma logique
     return redirect(request.referrer)
 
 @app.route('/document/supprimer/<int:doc_id>', methods=['POST'])
-# @login_required
+@login_required
 def supprimer_doc(doc_id):
     document = Documents.query.get_or_404(doc_id)
     try:
@@ -465,6 +536,11 @@ def supprimer_doc(doc_id):
         flash(f'Erreur lors de la suppression : {str(e)}', 'danger')
 
     return redirect(request.referrer or url_for('accueil'))
+################################################
+#                    Clients                   #
+################################################
+
+
 
 from flask import Flask, render_template, redirect, url_for, request, session, flash, jsonify, send_from_directory
 import sqlite3
@@ -501,11 +577,11 @@ def clients():
     conn.row_factory = sqlite3.Row
     cursor = conn.cursor()
     
-    # 1. Tes 2 derniers clients (déjà présent)
+    # 1. Les 2 derniers clients (déjà présent)
     cursor.execute("SELECT * FROM clients ORDER BY id DESC LIMIT 2")
     liste_clients = cursor.fetchall()
     
-    # 2. Tes stats (déjà présent)
+    # 2. Les stats (déjà présent)
     cursor.execute("SELECT COUNT(*) as total FROM clients")
     val_total = cursor.fetchone()['total']
     cursor.execute("SELECT COUNT(*) as actifs FROM clients") 
@@ -992,14 +1068,20 @@ def AjouterIntervenants():
 
         
         if username and mdp:
+
+            mdp_hache = generate_password_hash(request.form.get('mdp')) #hachage du mdp
+
             conn = sqlite3.connect(BDD)
             cursor = conn.cursor()
+
             cursor.execute('''
                 INSERT INTO intervenants (username, mdp, nom, prenom, email, disponible)
                 VALUES (?, ?, ?, ?, ?, ?)
-            ''', (username, mdp, nom, prenom, email, disponible))
+            ''', (username, mdp_hache, nom, prenom, email, disponible))
+
             conn.commit()
             conn.close()
+
         return redirect('/intervenants')
     return render_template('AjouterIntervenants.html')
 
@@ -1012,8 +1094,22 @@ def parametres():
 @app.route('/user', methods=['GET', 'POST'])
 @login_required
 def user():
+
+    # On cherche dans les deux tables
     member = Members.query.filter_by(id=current_user.id).first()
     inter = Intervenants.query.filter_by(id=current_user.id).first()
+
+    # STATUT
+    # Si c'est un membre, on prend son statut (Président, Trésorier, etc.)
+    # Si c'est un intervenant, on affiche son rôle global (Intervenant)
+
+    if member:
+        statut_affiche = member.statut
+        email_affiche = member.email
+
+    else:
+        statut_affiche = current_user.role  # "Intervenant" (attribut de la classe User)
+        email_affiche = inter.email
 
     L_domaines = [
         ('dev_web', 'Développement Web'),
@@ -1024,35 +1120,87 @@ def user():
         ('mobile', 'Développement Mobile'),
     ]
 
+    # MISE A JOUR DES COMPETENCES
     if request.method == 'POST':
-        # Mise à jour des compétences
-        if 'submit_skills' in request.form and inter:
-            for domaine_id, domaine_name in L_domaines:
-                lvl = request.form.get(f'skill_{domaine_id}')
-                if lvl is not None:
-                    lvl = int(lvl)
+
+        for domaine_id, _ in L_domaines:
+            lvl = request.form.get(f'skill_{domaine_id}')
+            if lvl is not None:
+                lvl = int(lvl)
+                
+                if member:
+                    # On enregistre dans DomainesMembers pour un membre
+                    spec = DomainesMembers.query.filter_by(idMember=member.id, domaine=domaine_id).first()
+                    if spec:
+                        spec.niveau = lvl
+                    else:
+                        db.session.add(DomainesMembers(idMember=member.id, domaine=domaine_id, niveau=lvl))
+                
+                elif inter:
+                    # On enregistre dans Specialisations pour un intervenant
                     spec = Specialisations.query.filter_by(id=inter.id, domaine=domaine_id).first()
                     if spec:
                         spec.niveau = lvl
                     else:
                         db.session.add(Specialisations(id=inter.id, domaine=domaine_id, niveau=lvl))
-            db.session.commit()
-            flash("Compétences enregistrées !")
-            return redirect(url_for('user'))
+        
+        db.session.commit()
+        flash("Compétences enregistrées !")
+        return redirect(url_for('user'))
 
-    # Préparer les niveaux pour le template
+    # RÉCUPÉRATION DES COMPÉTENCES POUR L'AFFICHAGE
     user_skills = {}
-    if inter:
+
+    if member:
+        specs = DomainesMembers.query.filter_by(idMember=member.id).all()
+        user_skills = {s.domaine: s.niveau for s in specs}
+
+    elif inter:
         specs = Specialisations.query.filter_by(id=inter.id).all()
         user_skills = {s.domaine: s.niveau for s in specs}
 
     return render_template('User.html',
-                           prenom=member.prenom,
-                           nom=member.nom,
-                           email=member.email,
-                           statut=member.statut,
+                           prenom=current_user.prenom,
+                           nom=current_user.nom,
+                           email=email_affiche,
+                           statut=statut_affiche,
                            liste_domaines=L_domaines,
                            user_skills=user_skills)
+
+
+@app.route('/intervenant', methods=['GET', 'POST'])
+def gestion_intervenants():
+    afficher_formulaire = False
+
+    if request.method == 'POST':
+        username = request.form.get('username')
+        mdp = request.form.get('mdp')
+        nom = request.form.get('nom')
+        prenom = request.form.get('prenom')
+        email = request.form.get('email')
+        disponible = True if request.form.get('disponible') else False
+
+        if username and mdp:  # obligatoire
+            nouvel_intervenant = Intervenants(
+                username=username,
+                mdp=mdp,
+                nom=nom,
+                prenom=prenom,
+                email=email,
+                disponible=disponible
+            )
+            db.session.add(nouvel_intervenant)
+            db.session.commit()
+
+        return redirect('/intervenant')
+
+    if request.args.get('action') == 'ajouter':
+        afficher_formulaire = True
+
+    intervenants = Intervenants.query.all()
+    return render_template('intervenant.html',
+                           intervenants=intervenants,
+                           afficher_formulaire=afficher_formulaire)
 
 @app.route('/matching-hub')
 @login_required
@@ -1069,6 +1217,7 @@ def matching_hub():
 
 # --- SENS A : Intervenant cherche Projets ---
 @app.route('/matching/intervenant/<int:id_id>')
+@login_required
 def matching_intervenant(id_id):
     intervenant = Intervenants.query.get_or_404(id_id)
     comp_interv = {s.domaine: s.niveau for s in intervenant.specialisations}
@@ -1094,6 +1243,7 @@ def matching_intervenant(id_id):
 
 # --- SENS B : Projet cherche Intervenants ---
 @app.route('/matching/projet/<int:p_id>')
+@login_required
 def matching_projet(p_id):
     projet = Projets.query.get_or_404(p_id)
     besoins = {d.domaine: d.niveau for d in projet.domaines}
@@ -1118,6 +1268,7 @@ def matching_projet(p_id):
     return render_template('Matching.html', type='intervenant', source=projet, results=sorted(results, key=lambda x: x['score'], reverse=True))
 
 @app.route('/assigner/<int:p_id>/<int:i_id>', methods=['POST'])
+@login_required
 def assigner(p_id, i_id):
     nouvelle_auth = Autorisations(idProjet=p_id, idIntervenant=i_id)
     db.session.add(nouvelle_auth)
