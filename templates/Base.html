@@ -26,8 +26,9 @@
                     <li><a href="{{url_for('accueil')}}" {% block accueil %} {% endblock %}>Accueil</a></li>
                     <li><a href="{{url_for('projets')}}" {% block projets %} {% endblock %}> Projets</a></li>
                     <li><a href="{{url_for('clients')}}" {% block clients %} {% endblock %}> Clients</a></li>
-                    <li><a href="{{url_for('intervenants')}}" {%block intervenants %} {% endblock %}> Intervenants</a></li>
+                    <li><a href="{{url_for('intervenants')}}" {% block intervenants %} {% endblock %}> Intervenants</a></li>
                     <li><a href="{{url_for('parametres')}}" {% block parametres %} {% endblock %}> Paramètres</a></li>
+                    <li><a href="{{url_for('matching_hub')}}" {% block matching %} {% endblock %}> Matching</a></li>
                 </ul>
             </nav>
 
