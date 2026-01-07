@@ -34,12 +34,19 @@ Le projet est développé en Python (Flask) avec une base de données SQLite.
 **Structure du projet :**
 
 ├── app.py              # Point d’entrée de l’application
+
 ├── routes.py           # Routes Flask
+
 ├── models/             # Modèles SQLAlchemy
+
 ├── templates/          # Templates HTML (Jinja2)
+
 ├── static/             # CSS, images, uploads
+
 ├── instance/           # Base de données SQLite
+
 ├── requirements.txt    # Dépendances Python
+
 └── README.md
 
 ——————————————————————————————————————————
