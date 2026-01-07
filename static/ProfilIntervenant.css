@@ -1,0 +1,175 @@
+/* --- Mise en page globale --- */
+
+.welcome-section {
+    margin-bottom: 25px;
+}
+
+/* Centre la carte de profil dans l'espace disponible */
+.center-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex: 1;
+    padding: 20px 0;
+}
+
+/* --- Carte de Profil --- */
+.profile-card {
+    background: var(--white);
+    padding: 40px;
+    border-radius: 16px;
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--border-color);
+    width: 100%;
+    max-width: 600px;
+    margin: auto;
+}
+
+/* --- En-tête (Avatar + Nom) --- */
+.profile-header {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    margin-bottom: 30px;
+    padding-bottom: 25px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.profile-avatar {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    border: 3px solid #f1f5f9;
+    object-fit: cover;
+}
+
+.profile-identity h2 {
+    margin: 0 0 8px 0;
+    font-size: 1.6rem;
+    color: var(--text-dark);
+}
+
+/* --- Corps du profil --- */
+.profile-body .info-section {
+    margin-bottom: 30px;
+}
+
+.profile-body h3 {
+    font-size: 0.85rem;
+    color: var(--text-light);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 15px;
+    font-weight: 700;
+}
+
+.info-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid #f8fafc;
+}
+
+.info-item:last-of-type {
+    border-bottom: none;
+}
+
+.info-item .label {
+    font-weight: 600;
+    color: var(--text-light);
+    font-size: 0.9rem;
+}
+
+.info-item .value {
+    color: var(--text-dark);
+    font-weight: 500;
+}
+
+/* --- Tags de Spécialisations (Domaine + Niveau) --- */
+.specializations-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.spec-tag {
+    display: inline-flex;
+    align-items: center;
+    background-color: #f8fafc;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 8px 15px;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+}
+
+.spec-tag .domaine {
+    font-weight: 700;
+    color: var(--primary-dark);
+}
+
+.spec-tag .divider {
+    margin: 0 10px;
+    color: #cbd5e1;
+    font-weight: 300;
+}
+
+.spec-tag .niveau {
+    color: var(--text-light);
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+.spec-tag:hover {
+    background-color: var(--white);
+    border-color: var(--primary-color);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+}
+
+/* --- Pied de page (Actions) --- */
+.profile-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 10px;
+    padding-top: 25px;
+    border-top: 1px solid var(--border-color);
+}
+
+.btn-save {
+    width: 100%;
+    background-color: var(--primary-dark);
+    color: white !important;
+    border: none;
+    padding: 14px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+    transition: background 0.3s ease;
+}
+
+.btn-save:hover {
+    background-color: var(--primary-color);
+}
+
+.btn-cancel {
+    text-align: center;
+    color: var(--text-light);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: color 0.2s;
+}
+
+.btn-cancel:hover {
+    color: var(--text-dark);
+}
+
+.no-data {
+    font-style: italic;
+    color: var(--text-light);
+    font-size: 0.9rem;
+}

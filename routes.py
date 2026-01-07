@@ -8,6 +8,7 @@ import os
 from flask_login import login_user, logout_user, login_required, current_user
 from app import app, db, login_manager
 from werkzeug.utils import secure_filename
+from models.specialisations import Specialisations 
 
 
 
@@ -566,55 +567,85 @@ def intervenants():
     conn = sqlite3.connect(BDD)
     conn.row_factory = sqlite3.Row
     cursor = conn.cursor()
-
-    # Ici on récupère TOUS les intervenants 
     cursor.execute("SELECT * FROM intervenants ORDER BY id DESC")
     tous_les_intervenants = cursor.fetchall()
 
     conn.close()
     return render_template('Intervenants.html', intervenants=tous_les_intervenants)
+
+@app.route('/SupprimerIntervenant/<int:intervenant_id>')
+def SupprimerIntervenant(intervenant_id):
+    try:
+        from specialisations import Specialisations
+        Specialisations.query.filter_by(id=intervenant_id).delete()
+        db.session.commit()
+    except Exception as e:
+        print(f"Info: Pas de spécialités à supprimer ou erreur : {e}")
+        db.session.rollback()
+
+    conn = sqlite3.connect(BDD)
+    cursor = conn.cursor()
+    cursor.execute("DELETE FROM intervenants WHERE id = ?", (intervenant_id,))
+    conn.commit()
+    conn.close()
     
-@app.route('/SupprimerIntervenant',  methods=['GET', 'POST'])
-def SupprimerIntervenant():
-    if request.method == 'POST':
-        intervenant_id = request.form.get('intervenant_id')
-        if intervenant_id:
-            conn = sqlite3.connect(BDD)
-            cursor = conn.cursor()
-            cursor.execute("DELETE FROM intervenants WHERE id = ?", (intervenant_id,))
-            conn.commit()
-            conn.close()
     return redirect(url_for('intervenants'))
+
+@app.route('/ProfilIntervenant/<int:intervenant_id>', methods=['GET'])
+def ProfilIntervenant(intervenant_id):
+    conn = sqlite3.connect(BDD)
+    conn.row_factory = sqlite3.Row
+    cursor = conn.cursor()
+    cursor.execute("SELECT * FROM intervenants WHERE id = ?", (intervenant_id,))
+    intervenant = cursor.fetchone()
+    conn.close()
+    specs = Specialisations.query.filter_by(id=intervenant_id).all()
+    
+    return render_template('ProfilIntervenant.html', 
+                           intervenant=intervenant, 
+                           specialisations=specs)
 
 @app.route('/ModifierIntervenant/<int:intervenant_id>', methods=['GET', 'POST'])
 def ModifierIntervenant(intervenant_id):
-    if request.method == 'GET':
-        conn = sqlite3.connect(BDD)
-        conn.row_factory = sqlite3.Row
-        cursor = conn.cursor()
-        cursor.execute("SELECT * FROM intervenants WHERE id = ?", (intervenant_id,))
-        intervenant = cursor.fetchone()
-        conn.close()
-        return render_template('ModifierIntervenant.html', intervenant=intervenant)
+    conn = sqlite3.connect(BDD)
+    conn.row_factory = sqlite3.Row
+    cursor = conn.cursor()
+
     if request.method == 'POST':
-        intervenant_id = request.form.get('intervenant_id')
+        username = request.form.get('username')
         nom = request.form.get('nom')
         prenom = request.form.get('prenom')
         email = request.form.get('email')
-        disponible = True if request.form.get('disponible') else False
+        mdp = request.form.get('mdp')
+        disponible = 1 if request.form.get('disponible') else 0
 
-        if intervenant_id:
-            conn = sqlite3.connect(BDD)
-            cursor = conn.cursor()
-            cursor.execute('''
-                UPDATE intervenants
-                SET nom = ?, prenom = ?, email = ?, disponible = ?
-                WHERE id = ?
-            ''', (nom, prenom, email, disponible, intervenant_id))
-            conn.commit()
-            conn.close()
-        return redirect('/intervenants')
-    return render_template('ModifierIntervenant.html', intervenant=intervenant)
+        if mdp:
+            cursor.execute("UPDATE intervenants SET username=?, nom=?, prenom=?, email=?, mdp=?, disponible=? WHERE id=?", 
+                           (username, nom, prenom, email, mdp, disponible, intervenant_id))
+        else:
+            cursor.execute("UPDATE intervenants SET username=?, nom=?, prenom=?, email=?, disponible=? WHERE id=?", 
+                           (username, nom, prenom, email, disponible, intervenant_id))
+
+        skills_list = ['IA', 'HTML', 'CSS', 'JAVA', 'Python', 'SQL', 'JS', 'Git']
+        for skill in skills_list:
+            niveau = request.form.get(f'skill_{skill}')
+            if niveau is not None:
+                cursor.execute("DELETE FROM specialisations WHERE id = ? AND domaine = ?", (intervenant_id, skill))
+                if int(niveau) > 0:
+                    cursor.execute("INSERT INTO specialisations (id, domaine, niveau) VALUES (?, ?, ?)", 
+                                 (intervenant_id, skill, int(niveau)))
+        
+        conn.commit()
+        conn.close()
+        return redirect(url_for('intervenants'))
+
+    cursor.execute("SELECT * FROM intervenants WHERE id = ?", (intervenant_id,))
+    intervenant = cursor.fetchone()
+    cursor.execute("SELECT domaine, niveau FROM specialisations WHERE id = ?", (intervenant_id,))
+    specialisations = cursor.fetchall()
+    conn.close()
+    
+    return render_template('ModifierIntervenant.html', intervenant=intervenant, specialisations=specialisations)
 
 @app.route('/AjouterIntervenants', methods=['GET', 'POST'])
 def AjouterIntervenants():
@@ -624,7 +655,7 @@ def AjouterIntervenants():
         nom = request.form.get('nom')
         prenom = request.form.get('prenom')
         email = request.form.get('email')
-        disponible = True if request.form.get('disponible') else False
+        disponible = 1 if request.form.get('disponible') else 0
 
         
         if username and mdp:
