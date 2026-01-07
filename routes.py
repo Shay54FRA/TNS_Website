@@ -160,8 +160,12 @@ def accueil():
 @app.route("/projets/<int:projet_id>")
 @login_required
 def afficherProjet_depuis_Accueil(projet_id):
-    projet = Projets.query.filter_by(id=projet_id).first()
-    return render_template("ProfileProjet.html", projet=projet, date=date.today())
+    projet = Projets.query.get_or_404(projet_id)
+    form_upload = UploadDocForm()
+    return render_template("ProfileProjet.html", 
+                           projet=projet, 
+                           date=date.today(), 
+                           upload_form=form_upload)
 
 
 @app.route('/projets')
@@ -193,7 +197,7 @@ def afficherProjet(projet_id):
 @login_required
 def gestion_jalon(projet_id, jalon_id=None):
     projet = Projets.query.get_or_404(projet_id)
-    jalon = Jalons.query.get((jalon_id, projet_id)) if jalon_id else None
+    jalon = Jalons.query.get(jalon_id) if jalon_id else None
     
     form = JalonForm(obj=jalon)
     
@@ -213,10 +217,9 @@ def gestion_jalon(projet_id, jalon_id=None):
 
     return render_template('ModifierJalon.html', form=form, projet=projet, edit_mode=bool(jalon))
 
-<<<<<<< routes.py
-=======
+
 @app.route('/jalon/ordonner/<int:jalon_id>/<direction>')
-# @login_required
+@login_required
 def ordonner_jalon(jalon_id, direction):
     jalon_actuel = Jalons.query.get_or_404(jalon_id)
     projet_id = jalon_actuel.idProjet
@@ -244,7 +247,7 @@ def ordonner_jalon(jalon_id, direction):
     return redirect(url_for('afficherProjet', projet_id=projet_id))
 
 @app.route('/jalon/valider/<int:jalon_id>', methods=['POST'])
-# @login_required
+@login_required
 def valider_jalon(jalon_id):
     jalon = Jalons.query.get_or_404(jalon_id)
     
@@ -254,7 +257,7 @@ def valider_jalon(jalon_id):
     
     return redirect(url_for('afficherProjet', projet_id=jalon.idProjet))
 
->>>>>>> routes.py
+
 @app.route('/jalon/supprimer/<int:jalon_id>', methods=['POST'])
 @login_required
 def supprimer_jalon(jalon_id):
@@ -368,20 +371,16 @@ def modifier_projet(projet_id):
 
             nouvelle_auto = Autorisations(idProjet=projet.id, idIntervenant=int(inter_id))
             db.session.add(nouvelle_auto)
-<<<<<<< routes.py
 
-        for domaine in form.domaines.data:
 
-            nouveau_domaine = Domaines(idProjet=projet.id, domaine=domaine)
-=======
-        for domaine in ['dev_web', 'cyber','ia', 'data', 'infra', 'mobile']:
+        for domaine in ['dev_web', 'cyber', 'ia', 'data', 'infra', 'mobile']:
             nouveau_domaine = Domaines(
                 projet=projet,
                 domaine=domaine,
                 niveau=getattr(form, domaine).data
-            )
->>>>>>> routes.py
-            db.session.add(nouveau_domaine)
+        )
+        db.session.add(nouveau_domaine)
+
         db.session.commit()
         flash('Projet mis à jour !', 'success')
         return redirect(url_for('afficherProjet', projet_id=projet.id))

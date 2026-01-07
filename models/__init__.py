@@ -12,4 +12,4 @@ from .docsmembers import DocsMembers
 from .docsprojets import DocsProjets
 from .domainesmembers import DomainesMembers
 from .documents import Documents
->>>>>>> models/__init__.py
+
