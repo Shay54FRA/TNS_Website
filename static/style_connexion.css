@@ -89,3 +89,8 @@ body {
     text-align: center;
     font-size: 0.85rem;
 }
+
+.logo {
+    width: 100px;      
+    height: auto;     /* conserve les proportions */
+}

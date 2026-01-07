@@ -242,3 +242,59 @@ body {
 .stat-desc {
     font-size: 1rem;
 }
+
+/* --- Styles pour la section Tableau --- */
+.table-section h3 {
+    margin-bottom: 20px;
+    font-size: 1.1rem;
+    color: var(--text-dark);
+    font-weight: 700;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+.table th {
+    text-align: left;
+    padding: 12px 15px;
+    border-bottom: 2px solid var(--border-color);
+    color: var(--text-light);
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.table td {
+    padding: 15px;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 0.95rem;
+    color: var(--text-dark);
+    vertical-align: middle;
+}
+
+/* Style spécifique pour la colonne Actions (liens) */
+.table td a {
+    text-decoration: none;
+    color: var(--primary-dark);
+    font-weight: 600;
+    transition: color 0.2s;
+}
+
+.table td a:hover {
+    color: var(--primary-color);
+    text-decoration: underline;
+}
+
+/* Alternance de couleur pour les lignes (optionnel pour la lisibilité) */
+.table tbody tr:hover {
+    background-color: #f9fafb;
+}
+
+/* Style pour la date de fin (semblable à stat-desc) */
+.table td:nth-child(3) {
+    color: var(--text-light);
+    font-style: italic;
+}
