@@ -202,51 +202,6 @@ with app.app_context():
 # BASE DE DONNEES (reste ici car utilisé par la fonction connexion)
 BDD = "instance/database.db"
 
-"""
-@app.route('/', methods=['GET','POST'])
-def connexion():
-
-    # INITIALISATION :
-    error = ''
-    
-    if request.method == 'POST':  # si on a cliqué sur le bouton pour se connecter
-
-        # RECUPERATION IDENTIFIANT + MDP
-        username = request.form['user'] # recuperation depuis input dans balise <form>
-        motdepasse = request.form['password']
-        
-        # CONNEXION A LA BDD
-        connexion_db = sqlite3.connect(BDD)
-
-        curseur = connexion_db.cursor() # curseur qui va permettre de parcourir la bdd
-        
-        # cherche si l'identifiant et le mot de passe sont corrects
-        curseur.execute('SELECT * FROM members WHERE username=? AND mdp=?', (username, motdepasse))
-        resultat = curseur.fetchone()  # prend la première ligne trouvée, si trouvée -> resultat = True sinon False
-
-        # mais si on voulait avoir toutes les lignes où on a id et mdp -> utiliser méthode fetchall()
-
-        # FERMETURE DE LA BDD
-        connexion_db.close()
-        
-        if resultat:
-            # ON ENREGISTRE LES INFOS DANS LA SESSION
-            session['username'] = resultat[1] 
-
-        # On récupère le prénom qui est en 5ème position (index 4)
-            # On vérifie si resultat[4] n'est pas None
-            if resultat[4]:
-                session['prenom'] = resultat[4]
-            else:
-                session['prenom'] = resultat[1] # Par défaut, on prend l'username
-
-            return render_template('Accueil.html',prenom=session['prenom'])  # si tout est bon on va sur la page d'accueil
-        
-        else:
-            error = 'Identifiant ou mot de passe incorrect.'
-    
-    return render_template('Connexion.html', error=error)
-"""
 
 # Importer les routes
 from routes import *
