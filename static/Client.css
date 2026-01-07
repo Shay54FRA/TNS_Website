@@ -4,7 +4,7 @@
     --text-light: #64748b;
     --accent-blue: #00bcd4;
     --bg-card: #ffffff;
-    --bg-green-soft: #dcfce7;
+    --bg-green-soft: #b2e2c3;
 }
 
 /* --- Structure Globale (Layout) --- */
@@ -45,7 +45,7 @@
     font-weight: 600;
 }
 
-/* --- Grille des Cartes (Tes styles originaux) --- */
+/* --- Grille des Cartes (TES STYLES ORIGINAUX) --- */
 .cards-container {
     display: flex;
     gap: 30px;
@@ -121,10 +121,10 @@
     color: #94a3b8;
 }
 
-/* --- LOGIQUE VIDE (Nouveaux styles isolés) --- */
+/* --- LOGIQUE VIDE --- */
 .empty-placeholder-wrapper {
     width: 100%;
-    min-height: 300px; /* Empêche le bloc pointillés de remonter */
+    min-height: 300px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -157,36 +157,56 @@
     margin: 0;
 }
 
-/* --- Zone du bas --- */
+/* --- SECTION PROJETS RÉCENTS (Design Bulles) --- */
 .bottom-section {
     margin-top: 30px;
     width: 100%;
     background: white;
     border-radius: 24px;
-    padding: 40px;
-    border: 2px dashed #e2e8f0;
-    text-align: center;
-    box-sizing: border-box;
+    padding: 25px 30px;
+    border: 1px solid #f1f5f9;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.02);
 }
 
-/* Style du texte à l'intérieur de la zone en pointillés */
-.placeholder-content p {
-    font-size: 16px;
-    font-weight: 700;
-    color: var(--text-dark);
-    margin-bottom: 8px;
+.project-bubbles-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-top: 5px;
 }
 
-.placeholder-content span {
-    font-size: 13px;
-    color: var(--text-light);
-    display: block; /* Pour qu'il passe bien à la ligne */
-    max-width: 400px;
-    margin: 0 auto; /* Centre le texte s'il fait plusieurs lignes */
-    line-height: 1.5;
+.project-bubble {
+    min-height: 120px;
+    background: rgb(243, 255, 255); 
+    border: 1px solid #f1f5f9;
+    border-radius: 20px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: all 0.2s ease-in-out;
 }
 
-/* --- Sidebar Droite (Gestion + Stats) --- */
+.project-bubble:hover {
+    border-color: #00bcd4; 
+    background: #e7f7fd;  
+    transform: translateY(-3px); 
+}
+
+.bubble-header-flex { display: flex; justify-content: space-between; align-items: flex-start; }
+.p-name { font-size: 15px; font-weight: 800; color: #1a2b3c; margin: 0; }
+
+.p-tag.active {
+    font-size: 9px; font-weight: 800; text-transform: uppercase;
+    background: #dcfce7; color: #16a34a; padding: 3px 10px; border-radius: 20px;
+}
+
+.btn-open-project {
+    text-decoration: none; text-align: center; background: white; color: #00bcd4; 
+    font-weight: 700; font-size: 12px; padding: 8px; border: 1px solid #e2e8f0; border-radius: 10px;
+}
+
+/* --- Sidebar Droite --- */
 .sidebar-right {
     flex: 1;
     display: flex;
@@ -205,44 +225,28 @@
     flex-direction: column;
 }
 
-.action-card h3 {
-    margin-top: 0;
-    font-size: 18px;
-    margin-bottom: 20px;
-}
-
 .btn-action {
     width: 100%;
     padding: 14px;
     border-radius: 12px;
     border: none;
     font-weight: 700;
+    font-size: 14px !important;
     cursor: pointer;
     margin-bottom: 12px;
     transition: 0.2s;
     display: block;
     text-decoration: none;
     text-align: center;
+    box-sizing: border-box;
 }
 
 .btn-add { background: #ecfeff; color: #0891b2; }
 .btn-delete { background: #fff1f2; color: #e11d48; }
-.btn-edit { background: #f0fdf4; color: #16a34a; }
+.btn-edit { background: #f0fdf4; color: #16a34a; } /* BOUTON EXPORT VERT */
 
-.btn-action:hover { opacity: 0.8; }
-
-.separator {
-    height: 1px;
-    background: #f1f5f9;
-    margin: 10px 0;
-}
-
-.sidebar-info {
-    margin-top: 10px;
-    font-size: 12px;
-    color: #94a3b8;
-    line-height: 1.5;
-}
+.separator { height: 1px; background: #f1f5f9; margin: 10px 0; }
+.sidebar-info { font-size: 12px; color: #94a3b8; line-height: 1.5; }
 
 /* Stats */
 .stats-container {
@@ -261,3 +265,5 @@
 
 .stat-number { display: block; font-size: 24px; font-weight: 800; color: #1a2b3c; }
 .stat-text { font-size: 11px; text-transform: uppercase; color: #94a3b8; font-weight: 600; }
+
+.card-link { text-decoration: none; color: inherit; display: block; }

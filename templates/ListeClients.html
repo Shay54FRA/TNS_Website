@@ -21,9 +21,20 @@
     </div>
 
     <div class="full-action-bar">
-        <button type="button" class="btn-action btn-add" onclick="openModal()"> Ajouter un client</button>
-        <button type="button" class="btn-action btn-delete" onclick="toggleDeleteMode()"> Supprimer un client</button>
-        <button type="button" class="btn-action btn-edit"> Modifier le statut client</button>
+        <button type="button" class="btn-action btn-add" onclick="openModal()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            Ajouter un client
+        </button>
+        
+        <button type="button" class="btn-action btn-delete" id="mainDeleteBtn" onclick="toggleDeleteMode()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+            Supprimer un client
+        </button>
+
+        <a href="{{ url_for('export_clients_csv') }}" class="btn-action btn-export">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            Exporter la liste (.csv)
+        </a>
     </div>
 
     <div class="sort-section">
@@ -42,8 +53,11 @@
         <div class="main-layout full-view">
             <div class="full-grid" id="clientGrid">
                 {% for client in clients %}
-                <div class="card client-card" data-id="{{ client['id'] }}" data-name="{{ client['entreprise'] }}">
-                    <div class="card-image {{ 'bg-purple' if loop.index is odd else 'bg-green' }}"></div>
+                <div class="card client-card" 
+                     data-id="{{ client['id'] }}" 
+                     data-name="{{ client['entreprise'] }}"
+                     onclick="handleCardClick(event, {{ client['id'] }}, this)">
+                    <div class="card-image {{ 'bg-purple' if client['id'] is odd else 'bg-green' }}"></div>
                     <div class="card-content">
                         <div class="card-header-row">
                             <h3>{{ client['entreprise'] }}</h3>
@@ -93,19 +107,38 @@ window.onload = function() {
     }
 };
 
+function handleCardClick(event, clientId, cardElement) {
+    const contentArea = document.querySelector('.content-area');
+    const isDeleteMode = contentArea.classList.contains('delete-mode');
+    
+    if (isDeleteMode) {
+        const checkbox = cardElement.querySelector('.delete-checkbox');
+        if (event.target !== checkbox) {
+            checkbox.checked = !checkbox.checked;
+            updateCounter();
+        }
+    } 
+    else {
+        window.location.href = `/client/${clientId}`;
+    }
+}
+
 function toggleDeleteMode() {
     const contentArea = document.querySelector('.content-area');
     const popup = document.getElementById('deletePopup');
     const checkboxes = document.querySelectorAll('.delete-checkbox');
     const selectAllBox = document.getElementById('selectAll');
+    const mainDeleteBtn = document.getElementById('mainDeleteBtn');
     
     contentArea.classList.toggle('delete-mode');
     
     if (contentArea.classList.contains('delete-mode')) {
         popup.classList.add('visible');
+        if (mainDeleteBtn) mainDeleteBtn.classList.add('active'); 
         updateCounter();
     } else {
         popup.classList.remove('visible');
+        if (mainDeleteBtn) mainDeleteBtn.classList.remove('active');
         checkboxes.forEach(cb => cb.checked = false);
         if (selectAllBox) selectAllBox.checked = false;
         updateCounter();
@@ -125,18 +158,17 @@ function updateCounter() {
     const allCheckboxes = document.querySelectorAll('.delete-checkbox');
     const checkedCheckboxes = document.querySelectorAll('.delete-checkbox:checked');
     const selectAllBox = document.getElementById('selectAll');
-    const confirmBtn = document.getElementById('confirmDeleteBtn'); // On cherche le bouton
+    const confirmBtn = document.getElementById('confirmDeleteBtn');
     
     const count = checkedCheckboxes.length;
     const selectedCountSpan = document.getElementById('selectedCount');
     
     if (selectedCountSpan) selectedCountSpan.innerText = count;
     
-    // CONDITION DE SÉCURITÉ : On n'exécute que si le bouton est présent sur la page
     if (confirmBtn) {
         if (count === 0) {
             confirmBtn.disabled = true;
-            confirmBtn.classList.add('btn-disabled'); // On utilise une classe CSS plutôt que du style en ligne
+            confirmBtn.classList.add('btn-disabled');
         } else {
             confirmBtn.disabled = false;
             confirmBtn.classList.remove('btn-disabled');
@@ -165,4 +197,6 @@ function sortClients() {
     cards.forEach(card => grid.appendChild(card));
 }
 </script>
+
+
 {% endblock %}
