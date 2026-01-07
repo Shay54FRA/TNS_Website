@@ -6,3 +6,4 @@ from .specialisations import Specialisations
 from .jalons import Jalons
 from .autorisations import Autorisations
 from .domaines import Domaines
+from .user import User

@@ -1,67 +1,125 @@
 {% extends "Base.html" %}
 
 {% block title %}Accueil{% endblock %}
-
 {% block accueil %} class="active" {% endblock %}
 
 {% block content %}
 <div class="content-area">
     <div class="welcome-section">
-        <h1>Bonjour, {{prenom}} 👋</h1>
+        <h1>Bonjour, {{ prenom }} 👋</h1>
         <p>Voici ce qu'il se passe aujourd'hui sur votre espace.</p>
     </div>
 
     <div class="stats-grid">
+
         <div class="card stat-card">
             <div class="card-header">
                 <h3>Projet récent</h3>
-                <span class="badge purple">Modifié hier</span>
+                {% if projet %}
+                    <span class="badge purple">Actif</span>
+                {% else %}
+                    <span class="badge gray">Aucun</span>
+                {% endif %}
             </div>
+
             <div class="card-body">
-                <div class="stat-value">Refonte Site Web</div>
-                <p class="stat-desc">Dernière mise à jour par <strong>Sophie</strong></p>
+                {% if projet %}
+                    <div class="stat-value">{{ projet.titre }}</div>
+                    <p class="stat-desc">{{ projet.descript or "Aucune description" }}</p>
+                {% else %}
+                    <div class="stat-value">Aucun projet</div>
+                    <p class="stat-desc">Vous n’êtes affecté à aucun projet</p>
+                {% endif %}
             </div>
+
+            {% if projet %}
             <div class="card-footer">
-                <a href="#">Voir le projet &rarr;</a>
+                <a href="{{ url_for('afficherProjet', projet_id=projet.id) }}">
+                    Voir le projet &rarr;
+                </a>
             </div>
+            {% endif %}
         </div>
 
         <div class="card stat-card">
             <div class="card-header">
                 <h3>Client récent</h3>
-                <span class="badge green">Contacté à 09:45</span>
+                {% if client %}
+                    <span class="badge green">Contacté récemment</span>
+                {% else %}
+                    <span class="badge gray">Aucun</span>
+                {% endif %}
             </div>
+
             <div class="card-body">
-                <div class="stat-value">Agence Nova</div>
-                <p class="stat-desc">Appel téléphonique (15 min)</p>
+                {% if client %}
+                    <div class="stat-value">{{ client.entreprise }}</div>
+                    <p class="stat-desc">{{ client.prenom }} {{ client.nom }}</p>
+                {% else %}
+                    <div class="stat-value">Aucun client</div>
+                    <p class="stat-desc">Aucun client associé au projet récent</p>
+                {% endif %}
             </div>
+
+            {% if client %}
             <div class="card-footer">
                 <a href="#">Voir la fiche client &rarr;</a>
             </div>
+            {% endif %}
         </div>
-        
+
         <div class="card stat-card">
             <div class="card-header">
-                <h3>Tâches en cours</h3>
-                <span class="badge orange">Urgent</span>
+                <h3>Jalons en cours</h3>
+                <span class="badge {{ couleur_badge }}">{{ badge_jalon }}</span>
             </div>
             <div class="card-body">
-                <div class="stat-value">3 en attente</div>
-                <p class="stat-desc">À traiter avant ce soir</p>
+                <div class="stat-value">{{ jalon_actuel }}</div>
+                <p class="stat-desc">À traiter avant {{ date_limite_jalon }}</p>
             </div>
-                <div class="card-footer">
-                <a href="#">Voir mes tâches &rarr;</a>
+            <div class="card-footer">
+                <a href="{{ url_for('gestion_jalon', projet_id=projet.id, jalon_id=jalon.id) if projet and jalon else '#' }}">
+                    Voir le jalon &rarr;
+                </a>
             </div>
         </div>
+
     </div>
-    
+
     <div class="card table-section">
-        <h3>Dernières activités</h3>
-        <div class="placeholder-lines">
-            <div class="line"></div>
-            <div class="line"></div>
-            <div class="line"></div>
-        </div>
+        <h3>Tous les projets que je dirige</h3>
+
+        {% if projets_utilisateur %}
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Titre</th>
+                        <th>Description</th>
+                        <th>Date de fin</th>
+                        <th style="text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in projets_utilisateur %}
+                        <tr>
+                            <td class="project-title"><strong>{{ p.titre }}</strong></td>
+                            <td class="project-desc">{{ p.descript or "Aucune description" }}</td>
+                            
+                            <td class="project-date">{{ p.date_fin_formatee }}</td>
+                            
+                            <td class="project-actions" style="text-align: right; white-space: nowrap;">
+                                <a href="{{ url_for('afficherProjet', projet_id=p.id) }}" class="action-link">Voir</a>
+                                <span class="separator">|</span>
+                                <a href="{{ url_for('modifier_projet', projet_id=p.id) }}" class="action-link">Modifier</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p class="empty-state">Vous n'êtes chef d'aucun projet pour l'instant.</p>
+        {% endif %}
     </div>
+
 </div>
 {% endblock %}

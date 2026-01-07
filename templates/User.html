@@ -50,21 +50,21 @@
 
             <div class="card">
                 <div class="card-header">
-                    <h3>Compétences</h3>
+                    <h3>Domaines d'expertise</h3>
                     <button type="button" class="btn-outline" onclick="enableSkills()">Modifier mes niveaux</button>
                 </div>
                 <form id="skills-form" method="POST" action="{{ url_for('user') }}">
                     <div class="skills-grid-container">
-                        {% for skill in ['IA', 'HTML', 'CSS', 'JAVA', 'Python', 'SQL', 'JS', 'Git'] %}
+                        {% for domaine_id,domaine_name in liste_domaines %}
                         <div class="skill-card-item">
-                            <span class="skill-title">{{ skill }}</span>
-                            {% set level = user_skills.get(skill, 0) %}
-                            <input type="hidden" name="skill_{{ skill }}" id="input_{{ skill }}" value="{{ level }}">
+                            <span class="skill-title">{{ domaine_name }}</span>
+                            {% set level = user_skills.get(domaine_id, 0) %}
+                            <input type="hidden" name="skill_{{ domaine_id }}" id="input_{{ domaine_id }}" value="{{ level }}">
                             
-                            <div class="rating-gradient" id="stars_{{ skill }}" data-active="false">
+                            <div class="rating-gradient" id="stars_{{ domaine_id }}" data-active="false">
                                 {% for i in range(1, 6) %}
                                 <button type="button" class="rate-btn {% if level >= i %}active{% endif %}" 
-                                        data-level="{{ i }}" data-skill="{{ skill }}" disabled></button>
+                                        data-level="{{ i }}" data-skill="{{ domaine_id }}" disabled></button>
                                 {% endfor %}
                             </div>
                         </div>
@@ -80,37 +80,46 @@
 </div>
 
 <script>
-    // Active les champs textes
-    function enableFields(formId) {
-        const inputs = document.querySelectorAll(`#${formId} input`);
-        inputs.forEach(input => input.removeAttribute('readonly'));
-        document.getElementById('actions-personal').style.display = 'flex';
-    }
+function enableSkills() {
+    const ratingContainers = document.querySelectorAll('.rating-gradient');
+    ratingContainers.forEach(container => {
+        container.setAttribute('data-active', 'true');
+        const skill = container.id.replace('stars_', '');
+        const input = document.getElementById('input_' + skill);
+        const btns = container.querySelectorAll('.rate-btn');
+        btns.forEach(btn => {
+            btn.removeAttribute('disabled');
 
-    // Active les boutons de compétences
-    function enableSkills() {
-        const btns = document.querySelectorAll('.rate-btn');
-        btns.forEach(btn => btn.removeAttribute('disabled'));
-        document.querySelectorAll('.rating-gradient').forEach(rg => rg.setAttribute('data-active', 'true'));
-        document.getElementById('actions-skills').style.display = 'flex';
-    }
+            // Supprimer les anciens événements pour éviter les doublons
+            btn.replaceWith(btn.cloneNode(true));
+        });
 
-    // Gestion du clic sur les niveaux (uniquement si mode édition actif)
-    document.querySelectorAll('.rate-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const container = btn.parentElement;
-            if (container.getAttribute('data-active') === 'false') return;
+        // Réassigner les événements après activation
+        container.querySelectorAll('.rate-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const level = parseInt(btn.getAttribute('data-level'));
+                let currentValue = parseInt(input.value) || 0;
 
-            const level = btn.getAttribute('data-level');
-            const skill = btn.getAttribute('data-skill');
-            document.getElementById('input_' + skill).value = level;
+                if (currentValue === level) {
+                    currentValue = 0; // clic sur le niveau déjà sélectionné → remise à 0
+                } else {
+                    currentValue = level;
+                }
 
-            const sibs = container.querySelectorAll('.rate-btn');
-            sibs.forEach(s => {
-                s.classList.toggle('active', s.getAttribute('data-level') <= level);
+                input.value = currentValue;
+
+                const sibs = container.querySelectorAll('.rate-btn');
+                sibs.forEach(s => {
+                    s.classList.toggle('active', s.getAttribute('data-level') <= currentValue);
+                });
             });
         });
     });
+
+    // Afficher le bouton enregistrer
+    document.getElementById('actions-skills').style.display = 'flex';
+}
 </script>
+
 
 {% endblock %}
