@@ -63,7 +63,9 @@ cd groupe-10-les-4-fantastiques
 _Activer l’environnement :_
 
 python -m venv venv
+
 source venv/bin/activate   si macOS ou Linux
+
 venv\Scripts\activate      si Windows
 
 pip install -r requirements.txt
@@ -75,6 +77,7 @@ _Ouvrir_ http://127.0.0.1:5000
 **Connexion :**
 
 login : admin 
+
 mdp : 1234
 
 ——————————————————————————————————————————
