@@ -29,6 +29,8 @@ def role_user():
         statut = 'intervenant'
     return statut
 
+
+
 # ROUTES
 @app.context_processor
 def inject_user():

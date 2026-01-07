@@ -1,0 +1,147 @@
+Compte-rendu de réunion 1- Réunion de lancement
+
+Date :  28 novembre 2025
+Durée : 1h30
+Participants : Nathan, Camille, Grégoire, Aimé
+Contexte : Démarrage du projet é phase de cadrage
+
+Ordre du jour :
+* Présentation du contexte et des objectifs du projet
+* Analyse des besoins de TELECOM Nancy Services
+* Choix de la méthodologie de gestion de projet
+* Répartition initiale des réles
+* Choix des outils techniques
+
+Points abordés :
+
+* Présentation du besoin : développement d'une application web interne destinée à faciliter la prospection commerciale, la gestion des clients, des projets et des intervenants.
+* Identification du périmétre fonctionnel obligatoire (authentification, gestion des clients, projets et intervenants).
+* Choix d'une méthodologie agile inspirée de Scrum, avec des sprints courts et itératifs.
+* Discussion autour de l'architecture technique : framework Flask, base de données SQLite, SQLAlchemy.
+* Définition des régles de collaboration (branches, merges).
+
+Décisions prises :
+* Désignation de Nathan comme chef de projet et référent technique.
+* Mise en place d'une premiére version fonctionnelle dés le début du projet.
+* Répartition initiale des responsabilités techniques entre les membres.
+
+To-do liste:
+
+-> Mise en place du squelette Flask par Camille avant le 14/12
+-> Modélisation de la base de données par Nathan avant le 14/12
+-> Analyse détaillée des besoins métier par tout le monde avant le 14/12
+
+
+
+
+
+
+Compte-rendu de réunion 2 - Fin de phase de cadrage
+
+Date : 14 décembre
+Durée : 1h
+Participants : Toute l'équipe
+Contexte : Clôture de la phase de cadrage - préparation du Sprint 1
+
+Ordre du jour :
+* Bilan de la phase de cadrage
+* Validation de l'architecture technique
+* Planification du Sprint 1
+
+Points abordés :
+* Présentation du squelette Flask fonctionnel.
+* Validation de l'organisation du code (routes, modéles, templates).
+* Mise en place de la base de données initiale et des premiers modéles.
+* Authentification simple opérationnelle.
+* Discussion sur la stratégie de tests et la qualité du code.
+
+Décisions prises :
+* Validation de l'architecture existante.
+* Lancement du Sprint 1 axé sur les fonctionnalités principales.
+* Priorisation de la gestion des clients et des projets.
+
+Extrait du sprint 1 :
+* Authentification utilisateur
+* Tableau de bord
+* Historique des interactions
+* Gestion des projets
+
+
+
+
+
+
+
+Compte-rendu de réunion 3 - Revue de Sprint 1
+
+Date : 27 décembre
+Durée : 1h15
+Participants : Toute lééquipe
+Contexte : Fin du Sprint 1
+
+Ordre du jour :
+* Démonstration des fonctionnalités développées
+* Bilan du Sprint 1
+* Préparation du Sprint 2
+
+Points abordés :
+* Présentation de la page clients et de l'historique des interactions.
+* Démonstration du tableau de bord et de l'authentification.
+* Avancement de la gestion des projets.
+
+Points positifs :
+* Fonctionnalités principales opérationnelles.
+* Application déjà utilisable et démontrable.
+
+Points d'amélioration :
+* Améliorer la gestion des erreurs.
+* Faire les tests unitaires.
+* Mieux respecter les deadlines des sprints.
+
+Décisions prises :
+* Lancer le Sprint 2 axé sur la qualité, la finalisation et les fonctionnalités avancées.
+* Confier à Nathan le développement complet de l'algorithme de matching et la poursuite des tests unitaires.
+
+
+
+
+
+
+
+
+Compte-rendu de réunion 4 - Réunion de finalisation
+
+Date : 07 janvier
+Durée : 45mn
+Participants : Toute l'équipe
+Contexte : Clôture du projet
+
+Ordre du jour :
+* Bilan final du projet
+* Validation de la version stable
+* Préparation de la soutenance
+
+Points abordés :
+* Finalisation compléte de la gestion des projets.
+* Algorithme de matching intervenants / projets développé et implémenté par Nathan, basé sur les compétences et disponibilités des intervenants.
+* Tests unitaires partiellement implémentés par Nathan, couvrant les modéles principaux.
+* Intégration de la gestion des intervenants.
+* Relecture et validation du post-mortem.
+
+Décisions prises :
+* Gel de la version finale de l'application.
+* Validation collective de la stabilité et de la cohérence fonctionnelle.
+
+
+
+Conclusion :
+
+Le projet a permis de livrer une application web fonctionnelle, stable et conforme au périmétre attendu, répondant aux besoins principaux de TELECOM Nancy Services.
+Grâce à une organisation agile et à un développement incrémental, l'équipe a su garantir une version utilisable tout au long du projet.
+Cependant, avec le recul, une meilleure rigueur dans la gestion de projet, notamment dans le respect des délais intermédiaires, aurait permis d'aller plus loin. 
+Certaines fonctionnalités auraient pu étre davantage approfondies et la qualité globale du code améliorée.
+En particulier, le code, bien que fonctionnel et maintenable, présente encore des marges d'optimisation, tant sur le plan des performances que de la structuration interne. 
+Une couverture de tests plus large et davantage de refactorisation auraient également renforcé la robustesse de l'application.
+Ce projet a néanmoins constitué une expérience formatrice, mettant en évidence l'importance de la planification, de l'anticipation et de la discipline dans un projet logiciel collaboratif,
+ tout en permettant à l'équipe de consolider ses compétences techniques et organisationnelles.
+
