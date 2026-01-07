@@ -20,7 +20,7 @@ def app():
     # Configuration spécifique pour le TEST
     flask_app.config.update({
         "TESTING": True,
-        "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:", # BDD en RAM (volatile)
+        "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:", # BDD en RAM
         "WTF_CSRF_ENABLED": False, # Désactive la sécurité CSRF pour simplifier les POST
         "cn_secret_key": "test_key"
     })
@@ -40,7 +40,7 @@ def client(app):
 def runner(app):
     return app.test_cli_runner()
 
-# Fixture pour créer un utilisateur connecté (nécessaire pour 90% de tes routes)
+# Fixture pour créer un utilisateur connecté
 @pytest.fixture
 def auth_client(client, app):
     with app.app_context():

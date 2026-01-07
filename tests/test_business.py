@@ -3,21 +3,17 @@ from database import db
 
 def test_creation_projet_via_route(auth_client, app):
     """Test complet de la route POST /projets/creer_projet"""
-    with app.app_context():
-        # On prépare les données nécessaires (Intervenants, Clients...)
-        # Note: auth_client a déjà créé un Member (id=1)
-        pass # Les fixtures suffisent souvent
+    # Note: auth_client a déjà créé un Member (id=1)
     
     # Simulation du formulaire
     data = {
         'titre': 'Nouveau Site Web',
         'description': 'Test integration',
-        'commanditaire': '1', # IDs fictifs gérés par tes fixtures ou init DB
+        'commanditaire': '1', # IDs fictifs
         'chefDeProjet': '1',
         'echeance': '2025-01-01',
-        'dev_web': '5', # Niveau compétence
+        'dev_web': '5',
         'cyber': '0',
-        # ... autres champs
     }
     
     # Note: Ce test échouera si les IDs 1 n'existent pas. 
