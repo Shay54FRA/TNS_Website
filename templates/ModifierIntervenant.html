@@ -1,0 +1,51 @@
+{% extends "Base.html"%}
+
+{% block intervenants%} class="active" {% endblock %}
+
+{% block title %}Intervenants{% endblock %}
+
+{% block content %} 
+
+<body>
+
+<h2>Modifier l'intervenant</h2>
+
+<form method="POST">
+    <!-- ID caché -->
+    <input type="hidden" name="intervenant_id" value="{{ intervenant.id }}">
+
+    <p>
+        <label for="nom">Nom :</label><br>
+        <input type="text" id="nom" name="nom" value="{{ intervenant.nom }}" required>
+    </p>
+
+    <p>
+        <label for="prenom">Prénom :</label><br>
+        <input type="text" id="prenom" name="prenom" value="{{ intervenant.prenom }}" required>
+    </p>
+
+    <p>
+        <label for="email">Email :</label><br>
+        <input type="email" id="email" name="email" value="{{ intervenant.email }}" required>
+    </p>
+
+    <p>
+        <label>
+            <input type="checkbox" name="disponible"
+                   {% if intervenant.disponible %}checked{% endif %}>
+            Disponible
+        </label>
+    </p>
+
+    <p>
+        <button type="submit">Enregistrer</button>
+    </p>
+</form>
+
+<p>
+    <a href="/intervenants">Retour à la liste des intervenants</a>
+</p>
+
+</body>
+
+{% endblock %}
