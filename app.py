@@ -1,16 +1,23 @@
-from flask import render_template, request, session, redirect, url_for
+from flask import Flask, render_template, request, session, redirect, url_for
 import os
 # from extensions import db
 from database import db
-from routes import app # importation de l'application
+# from routes import app # importation de l'application
 import sqlite3
 from models import Members, Intervenants, Projets, Clients, Jalons, Specialisations, Autorisations, DocsIntervenants, DocsMembers, DocsProjets, DomainesMembers, Documents
 from werkzeug.utils import secure_filename
-
+from flask_login import LoginManager
 UPLOAD_FOLDER = "static/uploads/documents"
 
+
+# Création de l'application
+app = Flask(__name__)
+app.secret_key = 'une_cle_secrete_tres_longue_et_complexe'
+
+# Configuration de SQLAlchemy
 app.config['SQLALCHEMY_DATABASE_URI'] = "sqlite:///database.db"
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+
 app.config['SECRET_KEY'] = 'clé_secrète_pour_formulaires_flask'
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024
@@ -38,7 +45,14 @@ def init_db():
 init_db()
 """
 
+# Initialisation BDD
 db.init_app(app)
+
+
+# Flask-Login
+login_manager = LoginManager()
+login_manager.init_app(app)
+login_manager.login_view = 'connexion'
 
 with app.app_context():
     db.create_all()
@@ -188,6 +202,7 @@ with app.app_context():
 # BASE DE DONNEES (reste ici car utilisé par la fonction connexion)
 BDD = "instance/database.db"
 
+"""
 @app.route('/', methods=['GET','POST'])
 def connexion():
 
@@ -231,7 +246,10 @@ def connexion():
             error = 'Identifiant ou mot de passe incorrect.'
     
     return render_template('Connexion.html', error=error)
+"""
 
+# Importer les routes
+from routes import *
 
 
 @app.route('/intervenant', methods=['GET', 'POST'])

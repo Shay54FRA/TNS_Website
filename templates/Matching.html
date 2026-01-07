@@ -1,0 +1,63 @@
+{% extends "Base.html" %}
+
+{% block title %}Mon Profil{% endblock %}
+
+{% block css %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='Matching.css') }}">
+{% endblock %}
+
+{% block matching %}active{% endblock %}
+
+{% block content %}
+<div class="matching-container">
+    <header class="matching-header">
+        <a href="{{ url_for('matching_hub') }}" class="btn-back">← Retour au Hub</a>
+        <h1>
+            Matching pour : 
+            <span class="highlight">
+                {{ source.titre if type == 'intervenant' else (source.nom ~ ' ' ~ source.prenom) }}
+            </span>
+        </h1>
+        <p>Recherche de {{ 'profils qualifiés' if type == 'intervenant' else 'projets compatibles' }}</p>
+    </header>
+
+    <div class="results-grid">
+        {% for res in results %}
+        <div class="match-card">
+            <div class="match-score">
+                <span class="score-number">{{ res.score }}</span>
+                <span class="score-label">Points</span>
+            </div>
+            
+            <div class="match-info">
+                <h3>{{ res.titre }}</h3>
+                <p class="subtitle">{{ res.sous_titre }}</p>
+                
+                <div class="match-tags">
+                    {% for tag in res.tags %}
+                        <span class="tag {{ 'hit' if tag.match else '' }}">
+                            {{ tag.code }} ({{ tag.niv }})
+                        </span>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div class="match-action">
+                <form action="{{ res.route_assign }}" method="POST">
+                    <button type="submit" class="btn-match">
+                        {{ 'Assigner au projet' if type == 'intervenant' else 'Rejoindre le projet' }}
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% else %}
+        <div class="no-result">
+            <i class="fas fa-search"></i>
+            <p>Aucune correspondance trouvée avec les critères actuels.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+
+{% endblock %}

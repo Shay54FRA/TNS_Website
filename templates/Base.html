@@ -1,12 +1,15 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}{% endblock %}</title>
+    <title> Base </title>
     <link rel="stylesheet" href="{{url_for('static', filename='style.css')}}" />
+
     {% block css %}{% endblock %}
 </head>
+
 <body>
 <div class="app-container">
         <aside class="sidebar">
@@ -23,8 +26,9 @@
                     <li><a href="{{url_for('accueil')}}" {% block accueil %} {% endblock %}>Accueil</a></li>
                     <li><a href="{{url_for('projets')}}" {% block projets %} {% endblock %}> Projets</a></li>
                     <li><a href="{{url_for('clients')}}" {% block clients %} {% endblock %}> Clients</a></li>
-                    <li><a href="{{url_for('intervenants')}}" {%block intervenants %} {% endblock %}> Intervenants</a></li>
+                    <li><a href="{{url_for('intervenants')}}" {% block intervenants %} {% endblock %}> Intervenants</a></li>
                     <li><a href="{{url_for('parametres')}}" {% block parametres %} {% endblock %}> Paramètres</a></li>
+                    <li><a href="{{url_for('matching_hub')}}" {% block matching %} {% endblock %}> Matching</a></li>
                 </ul>
             </nav>
 
@@ -40,11 +44,11 @@
                 </div>
                 <div class="user-profile">
                     <div class="user-text">
-                        <span class="name">Utilisateur</span>
-                        <span class="role">Admin</span>
+                        <span class="name">{{prenom}} {{nom}}</span>
+                        <span class="role">{{statut}}</span>
                     </div>
                     <a href="{{url_for('user')}}" {%block user %} {% endblock %}>
-                        <img src="https://ui-avatars.com/api/?name=User+Name&background=random" alt="Avatar">
+                        <img src="https://ui-avatars.com/api/?name={{prenom}}+{{nom}}&background=1a3693&color=fff" class="large-avatar">
                     </a>
                 </div>
             </header>

@@ -1,0 +1,49 @@
+{% extends "Base.html" %}
+
+{% block title %}Mon Profil{% endblock %}
+
+{% block css %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='Matching.css') }}">
+{% endblock %}
+
+{% block matching %}active{% endblock %}
+
+{% block content %}
+<div class="hub-container">
+    <h1 class="hub-title"><i class="fas fa-microchip"></i> Assistant de Matching</h1>
+    
+    <div class="hub-grid">
+        <div class="hub-card">
+            <div class="hub-icon"><i class="fas fa-user-tie"></i></div>
+            <h2>Trouver un projet</h2>
+            <p>Sélectionnez un intervenant pour voir quels projets correspondent à son profil.</p>
+            
+            <form action="" method="GET" onsubmit="window.location.href='/matching/intervenant/' + document.getElementById('select_int').value; return false;">
+                <select id="select_int" class="hub-select" required>
+                    <option value="" disabled selected>Choisir un intervenant...</option>
+                    {% for i in intervenants %}
+                        <option value="{{ i.id }}">{{ i.nom }} {{ i.prenom }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn-hub">Lancer le matching</button>
+            </form>
+        </div>
+
+        <div class="hub-card">
+            <div class="hub-icon"><i class="fas fa-project-diagram"></i></div>
+            <h2>Trouver du staff</h2>
+            <p>Sélectionnez un projet pour identifier les intervenants les plus qualifiés.</p>
+            
+            <form action="" method="GET" onsubmit="window.location.href='/matching/projet/' + document.getElementById('select_proj').value; return false;">
+                <select id="select_proj" class="hub-select" required>
+                    <option value="" disabled selected>Choisir un projet...</option>
+                    {% for p in projets %}
+                        <option value="{{ p.id }}">{{ p.titre }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn-hub btn-secondary">Trouver des profils</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
