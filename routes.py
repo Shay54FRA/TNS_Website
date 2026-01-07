@@ -1,6 +1,6 @@
-from flask import Flask, render_template, redirect, url_for, request, session, flash
+from flask import Flask, render_template, redirect, url_for, request, session, flash, jsonify, send_from_directory
 import sqlite3
-from models import Projets, Intervenants, Autorisations, Jalons, Members, Clients, Domaines, Specialisations, User, DocsProjets, DocsMembers, DocsIntervenants, DomainesMembers, Documents
+from models import Projets, Intervenants, Autorisations, Jalons, Members, Clients, Domaines, Specialisations, User, DomainesMembers, Documents
 from forms import NouveauProjetForm, JalonForm, UploadDocForm
 from database import db
 from datetime import date, datetime
@@ -172,13 +172,13 @@ def afficherProjet_depuis_Accueil(projet_id):
 @app.route('/projets')
 @login_required
 def projets():
-    liste_projets = Projets.query.all()
+    liste_projets = Projets.query.all() # On récupère tous les projets
 
     for projet in liste_projets:
         total = len(projet.jalons)
         if total > 0:
             termines = len([j for j in projet.jalons if j.validation])
-            projet.pourcentage = int((termines / total) * 100)
+            projet.pourcentage = int((termines / total) * 100) # Déterminer le pourcentage de complétion de chacun
         else:
             projet.pourcentage = 0
 
@@ -210,7 +210,7 @@ def gestion_jalon(projet_id, jalon_id=None):
         form.populate_obj(jalon)
         jalon.echeance = form.echeance.data
         nbjalons = len(projet.jalons)
-        jalon.idInterne = nbjalons+1
+        jalon.idInterne = nbjalons+1 #On le place d'office en dernier
         
         db.session.add(jalon)
         db.session.commit()
@@ -263,7 +263,7 @@ def valider_jalon(jalon_id):
 @login_required
 def supprimer_jalon(jalon_id):
     jalon = Jalons.query.get_or_404(jalon_id)
-    p_id = jalon.idProjet
+    p_id = jalon.idProjet # Pour rediriger vers la bonne page
     db.session.delete(jalon)
     db.session.commit()
     return redirect(url_for('afficherProjet', projet_id=p_id))
@@ -408,7 +408,7 @@ def modifier_projet(projet_id):
     return render_template('CreerProjet.html', form=form, edit_mode=True)
 
 @app.route('/upload/<string:type_entite>/<int:entite_id>', methods=['POST'])
-# @login_required
+@login_required
 def upload_universel(type_entite, entite_id):
     form = UploadDocForm()
     
@@ -443,11 +443,10 @@ def upload_universel(type_entite, entite_id):
         flash(f'Document ajouté au {type_entite} !', 'success')
 
     # Redirection dynamique vers la page d'où l'on vient
-    # On suppose que tes routes suivent un schéma logique
     return redirect(request.referrer)
 
 @app.route('/document/supprimer/<int:doc_id>', methods=['POST'])
-# @login_required
+@login_required
 def supprimer_doc(doc_id):
     document = Documents.query.get_or_404(doc_id)
     try:
@@ -465,6 +464,11 @@ def supprimer_doc(doc_id):
         flash(f'Erreur lors de la suppression : {str(e)}', 'danger')
 
     return redirect(request.referrer or url_for('accueil'))
+################################################
+#                    Clients                   #
+################################################
+
+
 
 @app.route('/clients')
 @login_required
@@ -473,21 +477,27 @@ def clients():
     conn.row_factory = sqlite3.Row
     cursor = conn.cursor()
     
-    # Récupération des 2 derniers clients
+    # 1. Les 2 derniers clients (déjà présent)
     cursor.execute("SELECT * FROM clients ORDER BY id DESC LIMIT 2")
     liste_clients = cursor.fetchall()
     
-    # Calcul des statistiques pour les compteurs
+    # 2. Les stats (déjà présent)
     cursor.execute("SELECT COUNT(*) as total FROM clients")
-    res_total = cursor.fetchone()
-    val_total = res_total['total'] if res_total else 0
-    
-    # On considère ici que "Client Actif" est le statut par défaut
+    val_total = cursor.fetchone()['total']
     cursor.execute("SELECT COUNT(*) as actifs FROM clients") 
-    val_actifs = cursor.fetchone()['actifs'] # À adapter selon la colonne statut
+    val_actifs = cursor.fetchone()['actifs']
     
     conn.close()
-    return render_template('Clients.html', clients=liste_clients, total=val_total, actifs=val_actifs)
+
+    # --- NOUVEAU : Récupération des 2 projets récents globaux ---
+    # On récupère les projets et on joint le client pour afficher le nom de l'entreprise
+    projets_recents = Projets.query.order_by(Projets.id.desc()).limit(2).all()
+    
+    return render_template('Clients.html', 
+                           clients=liste_clients, 
+                           total=val_total, 
+                           actifs=val_actifs,
+                           projets_recents=projets_recents) # On envoie les projets au HTML
 
 # Route vers liste-clients
 @app.route('/liste-clients')
@@ -525,6 +535,28 @@ def delete_clients():
 
     return redirect(url_for('liste_clients_complete'))
 
+
+@app.route('/delete-single-client/<int:client_id>', methods=['POST'])
+@login_required
+def delete_single_client(client_id):
+    conn = sqlite3.connect(BDD)
+    cursor = conn.cursor()
+    
+    try:
+        cursor.execute("PRAGMA foreign_keys = ON")
+        cursor.execute("DELETE FROM projets WHERE commanditaire = ?", (client_id,))
+        cursor.execute("DELETE FROM clients WHERE id = ?", (client_id,))
+        conn.commit()
+        print(f"Succès : Le client {client_id} et ses projets ont été supprimés.")
+    except Exception as e:
+        print(f"Erreur lors de la suppression : {e}")
+        conn.rollback()
+    finally:
+        conn.close()
+        
+    return redirect(url_for('liste_clients_complete'))
+
+
 @app.route('/add-client', methods=['POST'])
 @login_required
 def add_client():
@@ -560,6 +592,283 @@ def add_client():
     # Redirection vers la liste complète pour voir le nouveau client
     return redirect(url_for('liste_clients_complete'))
 
+@app.route('/modifier_client/<int:client_id>', methods=['POST'])
+@login_required
+def modifier_client(client_id):
+    entreprise = request.form.get('entreprise')
+    prenom = request.form.get('prenom')
+    nom = request.form.get('nom')
+    email = request.form.get('email')
+    tel = request.form.get('tel')
+
+    conn = sqlite3.connect(BDD)
+    cursor = conn.cursor()
+    cursor.execute('''
+        UPDATE clients 
+        SET entreprise = ?, prenom = ?, nom = ?, email = ?, tel = ?
+        WHERE id = ?
+    ''', (entreprise, prenom, nom, email, tel, client_id))
+    conn.commit()
+    conn.close()
+    
+    return redirect(url_for('afficher_profil_client', client_id=client_id))
+
+
+@app.route('/client/<int:client_id>')
+@login_required
+def afficher_profil_client(client_id):
+    conn = sqlite3.connect(BDD)
+    conn.row_factory = sqlite3.Row
+    cursor = conn.cursor()
+    
+    # 1. Infos du client
+    cursor.execute("SELECT * FROM clients WHERE id = ?", (client_id,))
+    client = cursor.fetchone()
+    
+    # 2. Projets
+    cursor.execute("SELECT id, titre, descript FROM projets WHERE commanditaire = ?", (client_id,))
+    projets_client = cursor.fetchall()
+
+    # 3. Intervenants
+    cursor.execute("SELECT id, prenom, nom FROM intervenants ORDER BY nom ASC")
+    tous_les_intervenants = cursor.fetchall()
+
+    # 4. HISTORIQUE AVEC DATE FORMATÉE ET TRI
+    cursor.execute('''
+        SELECT c.*, 
+               strftime('%d/%m/%Y %H:%M', c.date_crea) as date_fr,
+               i.prenom as i_prenom, 
+               i.nom as i_nom 
+        FROM communications c
+        JOIN intervenants i ON c.intervenant_id = i.id
+        WHERE c.client_id = ?
+        ORDER BY c.date_crea DESC 
+    ''', (client_id,))
+    historique_com = cursor.fetchall()
+    
+    # 5. Documents (MODIFIÉ : "documentsclients")
+    cursor.execute("SELECT * FROM documentsclients WHERE client_id = ? ORDER BY date_crea DESC", (client_id,))
+    documents = cursor.fetchall()
+
+    # 6. Note utilisateur
+    user_note = ""
+    if 'user_id' in session:
+        cursor.execute("SELECT note FROM members WHERE id = ?", (session['user_id'],))
+        res = cursor.fetchone()
+        if res:
+            user_note = res['note']
+    
+    conn.close()
+    
+    if client is None:
+        return "Client introuvable", 404
+        
+    return render_template('ProfilClient.html', 
+                           client=client, 
+                           projets=projets_client, 
+                           intervenants=tous_les_intervenants,
+                           communications=historique_com,
+                           user_note=user_note,  
+                           documents=documents) # Variable python inchangée
+
+
+@app.route('/ajouter_communication/<int:client_id>', methods=['POST'])
+@login_required
+def ajouter_communication(client_id):
+    type_com = request.form.get('type_com')
+    intervenant_id = request.form.get('intervenant_id')
+    objet = request.form.get('objet')
+    
+    # Date format SQL standard pour que les appels se trient correctement
+    date_crea = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+    if type_com and intervenant_id and objet:
+        try:
+            conn = sqlite3.connect(BDD)
+            cursor = conn.cursor()
+            
+            cursor.execute('''
+                INSERT INTO communications (client_id, intervenant_id, type_com, objet, date_crea)
+                VALUES (?, ?, ?, ?, ?)
+            ''', (client_id, intervenant_id, type_com, objet, date_crea))
+            
+            conn.commit()
+            conn.close()
+        except sqlite3.Error as e:
+            print(f"Erreur lors de l'insertion : {e}")
+            return "Erreur lors de l'enregistrement", 500
+
+    return redirect(url_for('afficher_profil_client', client_id=client_id))
+
+
+@app.route('/save_note', methods=['POST'])
+@login_required
+def save_note():
+    if 'user_id' not in session:
+        return "Non connecté", 403
+    
+    data = request.get_json()
+    nouvelle_note = data.get('note')
+    user_id = session['user_id']
+
+    conn = sqlite3.connect(BDD)
+    cursor = conn.cursor()
+    cursor.execute("UPDATE members SET note = ? WHERE id = ?", (nouvelle_note, user_id))
+    conn.commit()
+    conn.close()
+    
+    return {"status": "success"}
+
+
+# Dossier où seront stockés les vrais fichiers
+UPLOAD_FOLDER = 'static/uploads'
+if not os.path.exists(UPLOAD_FOLDER):
+    os.makedirs(UPLOAD_FOLDER)
+
+
+@app.route('/upload_document/<int:client_id>', methods=['POST'])
+@login_required
+def upload_document(client_id):
+    # 1. SÉCURITÉ
+    if 'user_id' not in session:
+        return redirect(url_for('connexion'))
+
+    if 'file' not in request.files:
+        return redirect(request.url)
+    file = request.files['file']
+    if file.filename == '':
+        return redirect(request.url)
+
+    if file:
+        filename = secure_filename(file.filename)
+        extension = filename.rsplit('.', 1)[1].lower() if '.' in filename else ''
+        file.save(os.path.join(UPLOAD_FOLDER, filename))
+        
+        stats = os.stat(os.path.join(UPLOAD_FOLDER, filename))
+        taille_mo = f"{round(stats.st_size / (1024 * 1024), 2)} Mo"
+        
+        date_sql = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        user_id = session['user_id']
+
+        conn = sqlite3.connect(BDD)
+        cursor = conn.cursor()
+        
+        # Table Documents (MODIFIÉ : "documentsclients")
+        cursor.execute('''
+            INSERT INTO documentsclients (client_id, nom, extension, taille, date_crea)
+            VALUES (?, ?, ?, ?, ?)
+        ''', (client_id, filename, extension, taille_mo, date_sql))
+        
+        # Timeline
+        cursor.execute('''
+            INSERT INTO communications (client_id, type_com, objet, intervenant_id, date_crea)
+            VALUES (?, 'Document', ?, ?, ?)
+        ''', (client_id, f"Nouveau fichier importé : {filename}", user_id, date_sql))
+        
+        conn.commit()
+        conn.close()
+        flash(f"Le fichier '{filename}' a été ajouté !", "success")
+        
+    return redirect(url_for('afficher_profil_client', client_id=client_id))
+
+
+@app.route('/download/<filename>')
+@login_required
+def download_file(filename):
+    directory = os.path.join(app.root_path, 'static/uploads')
+    return send_from_directory(directory, filename, as_attachment=True)
+
+
+@app.route('/delete_document/<int:doc_id>')
+@login_required
+def delete_document(doc_id):
+    # 1. SÉCURITÉ
+    if 'user_id' not in session:
+        return redirect(url_for('connexion'))
+
+    conn = sqlite3.connect(BDD)
+    conn.row_factory = sqlite3.Row
+    cursor = conn.cursor()
+    
+    # (MODIFIÉ : "documentsclients")
+    cursor.execute("SELECT nom, client_id FROM documentsclients WHERE id = ?", (doc_id,))
+    doc = cursor.fetchone()
+    
+    if doc:
+        client_id = doc['client_id']
+        filename = doc['nom']
+        file_path = os.path.join(app.root_path, 'static/uploads', filename)
+        
+        if os.path.exists(file_path):
+            os.remove(file_path)
+            
+        # (MODIFIÉ : "documentsclients")
+        cursor.execute("DELETE FROM documentsclients WHERE id = ?", (doc_id,))
+        
+        user_id = session['user_id']
+        date_sql = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+        # Timeline
+        cursor.execute('''
+            INSERT INTO communications (client_id, type_com, objet, intervenant_id, date_crea)
+            VALUES (?, 'Document', ?, ?, ?)
+        ''', (client_id, f"Fichier supprimé : {filename}", user_id, date_sql))
+        
+        conn.commit()
+        flash(f"Le document '{filename}' a été définitivement supprimé.", "danger")
+    
+    conn.close()
+    return redirect(url_for('afficher_profil_client', client_id=client_id))
+
+
+import io 
+import csv
+from flask import make_response
+
+@app.route('/export-clients-csv')
+@login_required
+def export_clients_csv():
+    try:
+        # 1. Récupération des données via ton modèle SQLAlchemy Clients
+        tous_les_clients = Clients.query.all()
+
+        # 2. Création du flux CSV en mémoire
+        output = io.StringIO()
+        # On utilise le délimiteur ";" très important pour Excel FR
+        writer = csv.writer(output, delimiter=';', quoting=csv.QUOTE_MINIMAL)
+
+        # 3. Écriture de l'en-tête (Titres des colonnes)
+        writer.writerow(['ID', 'Entreprise', 'Prénom', 'Nom', 'Email'])
+
+        # 4. Remplissage des lignes avec les données des clients
+        for client in tous_les_clients:
+            writer.writerow([
+                client.id,
+                client.entreprise,
+                client.prenom,
+                client.nom,
+                client.email
+            ])
+
+        # 5. Préparation de la réponse HTTP
+        output.seek(0)
+        
+        # On utilise 'utf-8-sig' pour que Excel reconnaisse les accents (É, è, à...)
+        response = make_response(output.getvalue().encode('utf-8-sig'))
+        
+        # Nom du fichier avec la date du jour pour faire pro
+        date_export = datetime.now().strftime("%d-%m-%Y")
+        nom_fichier = f"Export_Clients_{date_export}.csv"
+        
+        response.headers["Content-Disposition"] = f"attachment; filename={nom_fichier}"
+        response.headers["Content-type"] = "text/csv; charset=utf-8"
+        
+        return response
+
+    except Exception as e:
+        print(f"Erreur Export CSV : {e}")
+        flash("Erreur lors de la génération du CSV.", "danger")
+        return redirect(url_for('liste_clients_complete'))
 
 @app.route('/intervenants', methods=['GET', 'POST'])
 @login_required
@@ -736,6 +1045,7 @@ def matching_hub():
 
 # --- SENS A : Intervenant cherche Projets ---
 @app.route('/matching/intervenant/<int:id_id>')
+@login_required
 def matching_intervenant(id_id):
     intervenant = Intervenants.query.get_or_404(id_id)
     comp_interv = {s.domaine: s.niveau for s in intervenant.specialisations}
@@ -761,6 +1071,7 @@ def matching_intervenant(id_id):
 
 # --- SENS B : Projet cherche Intervenants ---
 @app.route('/matching/projet/<int:p_id>')
+@login_required
 def matching_projet(p_id):
     projet = Projets.query.get_or_404(p_id)
     besoins = {d.domaine: d.niveau for d in projet.domaines}
@@ -785,6 +1096,7 @@ def matching_projet(p_id):
     return render_template('Matching.html', type='intervenant', source=projet, results=sorted(results, key=lambda x: x['score'], reverse=True))
 
 @app.route('/assigner/<int:p_id>/<int:i_id>', methods=['POST'])
+@login_required
 def assigner(p_id, i_id):
     nouvelle_auth = Autorisations(idProjet=p_id, idIntervenant=i_id)
     db.session.add(nouvelle_auth)
