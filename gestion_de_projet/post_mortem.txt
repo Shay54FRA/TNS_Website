@@ -1,0 +1,35 @@
+- Synthese et rappel des faits :
+
+Initialement, il nous avait ete demande de développer une application web interne destinée à la Junior-Entreprise TNS (TELECOM Nancy Services) afin de faciliter la prospection commerciale, la gestion des clients, le suivi des projets et des intervenants. Le tout dans un delais de 2 mois.
+
+Au bout de ces 2 mois de travaux communs, le groupe a reussi a mettre en place un site web permettant de gerer ses clients, suivre les differents projets en cours et les intervenants prennant part aux projets.
+
+
+- Points positifs :
+
+L'equipe a bien exploite les outils qu'il nous avait ete fourni pour gerer la repartition des taches et l'avancee du projet (Git, Trello...). 
+De plus, nous avons assez bien discute avec d'autres groupes de TelecomNancy afin de comparer, modifier et ameliorer le site web.
+Finalement, l'equipe s'est servie de Discord et Google Drive pour communiquer et organiser les discussions/partage de documents efficacement pour garder un espace de groupe propre.
+
+La ou nous avons etes les plus performants et sur l'emploi de modeles afin d'etre plus performants dans le developpement web.
+
+Nathan, Camille et Gregoire ont tout particulierement ete important pour la mise en place de l'infrastructure de developpement afin de permettre a tous d'etre performants dans la realisation de ses differentes taches et Camille et Aime ont grandement participe a la gestion du projet.
+
+- Points negatifs : 
+
+Nous avons rencontre certains problemes notamment sur l'emploi melange de SQLite3 et SQLAlchemy, sur la synchronisation de notre formatage d'ecriture pour les variables (majuscule, pluriels etc..) et sur la mise en place de tous les tests unitaires.
+
+
+- Analyse du resultat : 
+
+Le site web delivre repond aux attentes de TNS et respecte la liste de points obligatoires. Cependant, il pourrait etre plus travailler afin d'inclure plus de fonctionnalités optionnelles qui avaient ete demandees par TNS. Cela peut notamment s'expliquer par une gestion du temps qui aurait pu etre meilleure.
+
+
+- Enseignements : 
+
+A travers ce projet, nous avons appris a utiliser les langages HTML, CSS, PYTHON et SQL afin de mettre en place un site web fonctionnel et dynamique. 
+De plus, nous avons aussi appris a travailler en equipe sur un projet demandant une synchronisation du travail reguliere afin de s'assurer que le site web soit coherent et operationnel.
+
+A l'avenir, nous saurons mieux nous organiser pour accomplir plus d'objectifs, nous serons plus efficace dans le developpement du site web car plus a l'aise avec les langages et aussi sur les astuces a utiliser pour gagner du temps.
+
+Afin de ne pas reproduire certaines de nos erreurs, nous pourrons mieux coordonner les troupes des le debut du projet avec des reunions ou l'ensemble des membres se met d'accord sur la maniere dont travailler (notamment sur le formatisme des variables) et sur la mise en place et l'application de deadlines intermediaires afin de garder un rythme de developpement regulier.
