@@ -54,3 +54,303 @@
                     </div>
                 </div>
             </div>
+        </aside>
+
+        <main class="data-stream-top">
+            <section class="stream-section project-section-extended">
+                <div class="section-header">
+                    <h3>Projets en cours</h3>
+                    <div class="header-actions">
+                        {% if projets|length > 2 %}
+                        <button class="btn-view-all" onclick="openProjectsModal()">Voir tous ({{ projets|length }})</button>
+                        {% endif %}
+                        <button class="btn-tiny-blue">Nouveau projet +</button>
+                    </div>
+                </div>
+                <div class="project-bubbles-grid">
+                    {% if projets %}
+                        {% for projet in projets[:2] %}
+                        <div class="project-bubble">
+                            <div class="bubble-info">
+                                <div class="bubble-header-flex">
+                                    <span class="p-name">{{ projet['titre'] }}</span>
+                                    <span class="p-tag active">En cours</span>
+                                </div>
+                            </div>
+                            <a href="{{ url_for('afficherProjet', projet_id=projet['id']) }}" class="btn-open-project">Ouvrir →</a>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty-project-placeholder height-standard">
+                            <div class="placeholder-art">📁</div>
+                            <p>Aucun projet actif pour ce client</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </section>
+
+            <section class="stream-section">
+                <div class="section-header"><h3>Statistiques globales</h3></div>
+                <div class="stats-row">
+                    <div class="stat-bubble"><span class="stat-val">{{ projets|length }}</span><span class="stat-lab">Projets Totaux</span></div>
+                    <div class="stat-bubble"><span class="stat-val">{{ communications|length }}</span><span class="stat-lab">Échanges</span></div>
+                </div>
+            </section>
+
+            <section class="stream-section">
+                <div class="section-header">
+                    <h3>Notes personnelles</h3>
+                    <button class="btn-save-notes-top" onclick="saveUserNote()">Enregistrer</button>
+                </div>
+                <textarea id="userNoteArea" class="notes-textarea-clean" placeholder="Saisir vos notes personnelles (visibles uniquement par vous)...">{{ user_note }}</textarea>
+            </section>
+        </main>
+    </div>
+
+    <div class="full-width-stream">
+        <section class="stream-section">
+            <div class="section-header">
+                <h3>Documents & Pièces jointes</h3>
+                <button class="btn-tiny-blue" onclick="document.getElementById('fileInput').click()">Ajouter un fichier +</button>
+            </div>
+            
+            <div id="dropZone" class="files-container">
+                {% if documents %}
+                    <div class="files-grid">
+                        {% for doc in documents %}
+                        <div class="file-item">
+                            <div class="file-icon">{{ doc['extension']|upper if doc['extension'] else 'FILE' }}</div>
+                            <div class="file-info">
+                                <span class="file-name">{{ doc['nom'] }}</span>
+                                <span class="file-meta">{{ doc['date_fr'] }} • {{ doc['taille'] }}</span>
+                            </div>
+                            <div class="file-actions">
+                                <a href="{{ url_for('delete_document', doc_id=doc['id']) }}" class="btn-file-action delete" title="Supprimer" onclick="return confirm('Supprimer définitivement ce document ?')">🗑️</a>
+                                <a href="{{ url_for('download_file', filename=doc['nom']) }}" class="btn-file-action download" title="Télécharger">↓</a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-files-placeholder" onclick="document.getElementById('fileInput').click()">
+                        <div class="placeholder-icon">📁</div>
+                        <p>Aucun document pour ce client</p>
+                        <span>Glissez un fichier ici ou cliquez pour importer</span>
+                    </div>
+                {% endif %}
+            </div>
+
+            <form id="uploadForm" action="{{ url_for('upload_document', client_id=client['id']) }}" method="POST" enctype="multipart/form-data" style="display: none;">
+                <input type="file" id="fileInput" name="file" onchange="document.getElementById('uploadForm').submit()">
+            </form>
+        </section>
+
+        <section class="stream-section">
+            <div class="section-header"><h3>Historique d'activité</h3></div>
+            <div class="timeline-container">
+                {% if communications %}
+                    {% for com in communications %}
+                    <div class="timeline-item">
+                        <div class="timeline-marker communication 
+                            {{ 'marker-document' if com['type_com'] == 'Document' else 'marker-appel' if com['type_com'] == 'Appel' else 'marker-mail' }}">
+                        </div>
+                        <div class="timeline-content">
+                            <p>
+                                {% if com['type_com'] == 'Document' %}
+                                    <strong>{{ com['objet'] }}</strong>
+                                {% else %}
+                                    <strong>{{ com['type_com'] }} :</strong> {{ com['objet'] }}
+                                {% endif %}
+                            </p>
+                            <span>Par {{ com['i_prenom'] }} {{ com['i_nom'] }} • Le {{ com['date_fr'] }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="empty-timeline">Aucun historique d'activité pour le moment.</p>
+                {% endif %}
+            </div>
+        </section>
+    </div>
+</div>
+
+<div id="editClientModal" class="modal-overlay">
+    <div class="modal-card modal-comm">
+        <div class="modal-header-fancy" style="background: linear-gradient(135deg, #16a34a 0%, #065f46 100%);">
+            <div class="icon-circle">📝</div>
+            <h2>Modifier {{ client['entreprise'] }}</h2>
+            <p>Mise à jour des informations de contact</p>
+        </div>
+        <form action="{{ url_for('modifier_client', client_id=client['id']) }}" method="POST" class="fancy-form">
+            <div class="input-group-fancy">
+                <label>Nom de l'entreprise</label>
+                <input type="text" name="entreprise" value="{{ client['entreprise'] }}" required>
+            </div>
+            <div style="display: flex; gap: 15px;">
+                <div class="input-group-fancy" style="flex: 1;"><label>Prénom</label><input type="text" name="prenom" value="{{ client['prenom'] }}" required></div>
+                <div class="input-group-fancy" style="flex: 1;"><label>Nom</label><input type="text" name="nom" value="{{ client['nom'] }}" required></div>
+            </div>
+            <div class="input-group-fancy"><label>Email</label><input type="email" name="email" value="{{ client['email'] }}" required></div>
+            <div class="input-group-fancy"><label>Téléphone</label><input type="text" name="tel" value="{{ client['tel'] if client['tel'] else '' }}"></div>
+            <div class="modal-buttons">
+                <button type="button" class="btn-modal-cancel" onclick="closeEditModal()">Annuler</button>
+                <button type="submit" class="btn-modal-confirm" style="background: #16a34a;">Enregistrer</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="commModal" class="modal-overlay">
+    <div class="modal-card modal-comm">
+        <div class="modal-header-fancy">
+            <div class="icon-circle">💬</div>
+            <h2>Nouvel échange</h2>
+            <p>Enregistrez une activité pour {{ client['entreprise'] }}</p>
+        </div>
+        <form action="{{ url_for('ajouter_communication', client_id=client['id']) }}" method="POST" class="fancy-form">
+            <div class="input-group-fancy">
+                <label>Moyen de contact</label>
+                <div class="type-selector">
+                    <input type="radio" name="type_com" value="Appel" id="type_call" checked><label for="type_call">📞 Appel</label>
+                    <input type="radio" name="type_com" value="Email" id="type_mail"><label for="type_mail">✉️ Email</label>
+                    <input type="radio" name="type_com" value="SMS" id="type_sms"><label for="type_sms">📱 SMS</label>
+                </div>
+            </div>
+            <div class="input-group-fancy">
+                <label>Intervenant</label>
+                <select name="intervenant_id" required>
+                    <option value="" disabled selected>Choisir un membre...</option>
+                    {% for i in intervenants %}
+                    <option value="{{ i['id'] }}">{{ i['prenom'] }} {{ i['nom'] }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="input-group-fancy"><label>Objet</label><input type="text" name="objet" placeholder="ex: Suivi de projet..." required></div>
+            <div class="modal-buttons">
+                <button type="button" class="btn-modal-cancel" onclick="closeCommModal()">Annuler</button>
+                <button type="submit" class="btn-modal-confirm btn-save-com">Enregistrer</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="projectsModal" class="modal-overlay">
+    <div class="modal-card modal-wide">
+        <div class="modal-header-fancy" style="background: linear-gradient(135deg, #67c1d1 0%, #0891b2 100%);">
+            <div class="icon-circle">📂</div>
+            <h2>Projets de {{ client['entreprise'] }}</h2>
+            <p>Liste complète des dossiers en cours</p>
+        </div>
+        
+        <div class="modal-scroll-content" style="padding: 30px; max-height: 70vh; overflow-y: auto;">
+            <div class="project-bubbles-grid">
+                {% for projet in projets %}
+                <div class="project-bubble">
+                    <div class="bubble-info">
+                        <div class="bubble-header-flex">
+                            <span class="p-name">{{ projet['titre'] }}</span>
+                            <span class="p-tag active">En cours</span>
+                        </div>
+                    </div>
+                    <a href="{{ url_for('afficherProjet', projet_id=projet['id']) }}" class="btn-open-project">Ouvrir →</a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="modal-buttons" style="padding: 20px; background: #f8fafc; border-top: 1px solid #f1f5f9;">
+            <button type="button" class="btn-modal-cancel" style="max-width: 200px;" onclick="closeProjectsModal()">Fermer</button>
+        </div>
+    </div>
+</div>
+
+<div id="deleteModal" class="modal-overlay">
+    <div class="modal-card">
+        <div class="modal-header-fancy" style="background: linear-gradient(135deg, #e11d48 0%, #9f1239 100%);">
+            <div class="icon-circle">⚠️</div>
+            <h2>Supprimer le client ?</h2>
+            <p>Action irréversible pour {{ client['entreprise'] }}</p>
+        </div>
+        
+        <div class="fancy-form">
+            <p style="font-size: 14px; color: #64748b; line-height: 1.5; margin-bottom: 20px;">
+                Attention, la suppression de ce client entraînera la perte définitive de tous ses <strong>projets</strong>, <strong>documents</strong> et <strong>historiques de communication</strong>.
+            </p>
+
+            <div class="modal-buttons">
+                <button type="button" class="btn-modal-cancel" onclick="closeDeleteModal()">Annuler</button>
+                <form action="{{ url_for('delete_single_client', client_id=client['id']) }}" method="POST" style="flex: 1;">
+                    <button type="submit" class="btn-modal-confirm" style="background: #e11d48; width: 100%;">
+                        Confirmer la suppression
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+/* Fonctions Modales */
+function openDeleteModal() { document.getElementById('deleteModal').classList.add('active'); }
+function closeDeleteModal() { document.getElementById('deleteModal').classList.remove('active'); }
+function openProjectsModal() { document.getElementById('projectsModal').classList.add('active'); }
+function closeProjectsModal() { document.getElementById('projectsModal').classList.remove('active'); }
+function openCommModal() { document.getElementById('commModal').classList.add('active'); }
+function closeCommModal() { document.getElementById('commModal').classList.remove('active'); }
+function openEditModal() { document.getElementById('editClientModal').classList.add('active'); }
+function closeEditModal() { document.getElementById('editClientModal').classList.remove('active'); }
+
+window.onclick = function(event) {
+    if (event.target.classList.contains('modal-overlay')) { event.target.classList.remove('active'); }
+}
+
+/* --- LOGIQUE DRAG & DROP DOCUMENTS --- */
+const dropZone = document.getElementById('dropZone');
+const fileInput = document.getElementById('fileInput');
+const uploadForm = document.getElementById('uploadForm');
+
+['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+    dropZone.addEventListener(eventName, e => { e.preventDefault(); e.stopPropagation(); }, false);
+});
+
+['dragenter', 'dragover'].forEach(eventName => {
+    dropZone.addEventListener(eventName, () => dropZone.classList.add('drag-over'), false);
+});
+
+['dragleave', 'drop'].forEach(eventName => {
+    dropZone.addEventListener(eventName, () => dropZone.classList.remove('drag-over'), false);
+});
+
+dropZone.addEventListener('drop', e => {
+    const files = e.dataTransfer.files;
+    if (files.length > 0) {
+        fileInput.files = files;
+        uploadForm.submit();
+    }
+});
+
+/* Sauvegarde des notes */
+function saveUserNote() {
+    const noteText = document.getElementById('userNoteArea').value;
+    const btn = document.querySelector('.btn-save-notes-top');
+    const originalText = btn.innerText;
+    btn.innerText = "⏳..."; btn.disabled = true;
+    fetch('/save_note', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ note: noteText })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if(data.status === "success") {
+            btn.innerText = "Enregistré !"; btn.style.background = "#16a34a";
+            setTimeout(() => { btn.innerText = originalText; btn.style.background = "#67c1d1"; btn.disabled = false; }, 2000);
+        }
+    });
+}
+</script>
+
+
+
+
+{% endblock %}
