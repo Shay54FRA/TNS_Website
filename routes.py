@@ -8,11 +8,26 @@ import os
 from flask_login import login_user, logout_user, login_required, current_user
 from app import app, db, login_manager
 from werkzeug.utils import secure_filename
+from werkzeug.security import check_password_hash, generate_password_hash
 
 
 
 # Base De Données
 BDD = "instance/database.db"
+
+
+def role_user():
+    """
+    Fonction pour avoir le rôle d'un user (trésorier,... si user = member, et intervenant si user=intervenant)
+    """
+    if current_user.role == 'member':
+        member = Members.query.filter_by(id=current_user.id).first()
+        statut = member.statut # président, trésorier,...
+    else :
+        inter = Intervenants.query.filter_by(id=current_user.id).first()
+        statut = 'intervenant'
+    return statut
+
 
 @app.context_processor
 def inject_user():
@@ -22,10 +37,12 @@ def inject_user():
 
     if current_user.is_authenticated:
 
+        statut = role_user()
+
         return {
             'prenom': current_user.prenom,
             'nom': current_user.nom,
-            'statut': current_user.role
+            'statut': statut
         }
     
     return {}
@@ -53,32 +70,39 @@ def load_user(user_id):
 # ROUTE POUR CONNEXION
 @app.route('/', methods=['GET','POST'])
 def connexion():
+
     error = ''
+
     if request.method == 'POST':
+
         username = request.form['user']
         motdepasse = request.form['password']
+
         conn = sqlite3.connect(BDD)
         cur = conn.cursor()
         
         # Vérification members
-        cur.execute('SELECT id, username, nom, prenom FROM members WHERE username=? AND mdp=?', (username, motdepasse))
-        result = cur.fetchone()
-        if result:
-            user = User(result[0], result[1], result[2], result[3], "member")
+        member_db = Members.query.filter_by(username=username).first()
+
+        if member_db and check_password_hash(member_db.mdp, motdepasse):
+
+            user = User(member_db.id, member_db.username, member_db.nom, member_db.prenom, "member")
             login_user(user)
-            conn.close()
+
             return redirect(url_for('accueil'))
-        
-        # Vérification intervenants
-        cur.execute('SELECT id, username, nom, prenom FROM intervenants WHERE username=? AND mdp=?', (username, motdepasse))
-        result = cur.fetchone()
-        conn.close()
-        if result:
-            user = User(result[0], result[1], result[2], result[3], "intervenant")
+
+        # Vérification dans la table Intervenants
+        inter_db = Intervenants.query.filter_by(username=username).first()
+
+        if inter_db and check_password_hash(inter_db.mdp, motdepasse):
+
+            user = User(inter_db.id, inter_db.username, inter_db.nom, inter_db.prenom, "intervenant")
             login_user(user)
+            
             return redirect(url_for('accueil'))
 
         error = 'Identifiant ou mot de passe incorrect.'
+
     return render_template('Connexion.html', error=error)
 
 @app.route('/deconnexion')
@@ -91,6 +115,7 @@ def deconnexion():
 @app.route('/accueil')
 @login_required
 def accueil():
+
     user_id = current_user.id
 
     # 1. Projet le plus récent de l'utilisateur
@@ -131,17 +156,42 @@ def accueil():
             badge_jalon = "Non Urgent"
             couleur_badge_jalon = 'badge green'
 
-    # 5. Récupération de TOUS les projets avec calcul de la date de fin
-    projets_utilisateur = Projets.query.filter_by(chefDeProjet=user_id).order_by(Projets.id.desc()).all()
+    # Récupération de tous les projets du user (Chef de projet ou Intervenant)
+    projets_intervenant_ids = [a.idProjet for a in Autorisations.query.filter_by(idIntervenant=user_id).all()]
+    projets_bruts = Projets.query.filter(
+        (Projets.chefDeProjet == user_id) | (Projets.id.in_(projets_intervenant_ids))
+    ).all()
+
+    projets_utilisateur = []
+
+    for p in projets_bruts:
+        # On cherche le jalon le plus lointain pour définir la date de fin du projet
+        dernier_jalon = Jalons.query.filter_by(idProjet=p.id).order_by(Jalons.echeance.desc()).first()
+        
+        # On stocke l'objet date réel pour le tri (et une valeur par défaut si aucun jalon)
+        p.date_fin_reelle = dernier_jalon.echeance if dernier_jalon else datetime.max.date()
+        
+        # Formatage pour l'affichage
+        p.date_fin_formatee = dernier_jalon.echeance.strftime('%d %b %Y') if dernier_jalon else "Non définie"
+        
+        # Définition du rôle
+        p.role_dans_projet = "Chef de Projet" if p.chefDeProjet == user_id else "Intervenant"
+        
+        projets_utilisateur.append(p)
+
+    # Tri par date d'échéance 
+    projets_utilisateur.sort(key=lambda x: x.date_fin_reelle)
 
     for p in projets_utilisateur:
         # On cherche le jalon qui a l'échéance la plus lointaine pour ce projet
         dernier_jalon = Jalons.query.filter_by(idProjet=p.id).order_by(Jalons.echeance.desc()).first()
+
         if dernier_jalon:
             # On formate la date proprement (ex: 08 Jan 2026)
             p.date_fin_formatee = dernier_jalon.echeance.strftime('%d %b %Y')
         else:
             p.date_fin_formatee = "Non définie"
+
 
     return render_template(
         'Accueil.html',
@@ -153,7 +203,7 @@ def accueil():
         badge_jalon=badge_jalon,
         couleur_badge=couleur_badge_jalon,
         jalon=jalon_actuel_obj,
-        projets_utilisateur=projets_utilisateur
+        projets_utilisateur=projets_utilisateur,
     )
 
 
@@ -628,14 +678,20 @@ def AjouterIntervenants():
 
         
         if username and mdp:
+
+            mdp_hache = generate_password_hash(request.form.get('mdp')) #hachage du mdp
+
             conn = sqlite3.connect(BDD)
             cursor = conn.cursor()
+
             cursor.execute('''
                 INSERT INTO intervenants (username, mdp, nom, prenom, email, disponible)
                 VALUES (?, ?, ?, ?, ?, ?)
-            ''', (username, mdp, nom, prenom, email, disponible))
+            ''', (username, mdp_hache, nom, prenom, email, disponible))
+
             conn.commit()
             conn.close()
+
         return redirect('/intervenants')
     return render_template('AjouterIntervenants.html')
 
@@ -689,3 +745,37 @@ def user():
                            statut=member.statut,
                            liste_domaines=L_domaines,
                            user_skills=user_skills)
+
+@app.route('/intervenant', methods=['GET', 'POST'])
+def gestion_intervenants():
+    afficher_formulaire = False
+
+    if request.method == 'POST':
+        username = request.form.get('username')
+        mdp = request.form.get('mdp')
+        nom = request.form.get('nom')
+        prenom = request.form.get('prenom')
+        email = request.form.get('email')
+        disponible = True if request.form.get('disponible') else False
+
+        if username and mdp:  # obligatoire
+            nouvel_intervenant = Intervenants(
+                username=username,
+                mdp=mdp,
+                nom=nom,
+                prenom=prenom,
+                email=email,
+                disponible=disponible
+            )
+            db.session.add(nouvel_intervenant)
+            db.session.commit()
+
+        return redirect('/intervenant')
+
+    if request.args.get('action') == 'ajouter':
+        afficher_formulaire = True
+
+    intervenants = Intervenants.query.all()
+    return render_template('intervenant.html',
+                           intervenants=intervenants,
+                           afficher_formulaire=afficher_formulaire)
