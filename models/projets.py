@@ -13,3 +13,7 @@ class Projets(db.Model):
     jalons = db.relationship('Jalons', backref='projet', lazy=True, order_by="Jalons.idInterne", cascade="all, delete-orphan")
     domaines = db.relationship('Domaines', backref='projet', lazy=True, cascade="all, delete-orphan")
     documents = db.relationship('Documents', backref='projet', lazy=True, cascade="all, delete-orphan")
+    client = db.relationship('Clients', back_populates='projets')
+ #modif 
+
+ 

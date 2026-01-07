@@ -6,6 +6,7 @@
 
 {% block css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='Client.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='AjoutClient.css') }}">
 {% endblock %}
 
 {% block content %} 
@@ -23,23 +24,24 @@
                     <a href="{{ url_for('liste_clients_complete') }}" class="show-all">voir tous les clients</a>
                 </div>
             </div>
-
             <div class="cards-row">
                 <div class="cards-container">
                     {% for client in clients %}
-                    <div class="card">
-                        <div class="card-image {{ 'bg-purple' if loop.index is odd else 'bg-green' }}"></div>
-                        <div class="card-content">
-                            <div class="card-header-row">
-                                <h3>{{ client['entreprise'] }}</h3>
-                                <span class="badge">Client Actif</span>
-                            </div>
-                            <p class="contact-name">{{ client['prenom'] }} {{ client['nom'] }}</p>
-                            <div class="card-footer">
-                                <span class="client-email">{{ client['email'] }}</span>
+                    <a href="{{ url_for('afficher_profil_client', client_id=client['id']) }}" class="card-link">
+                        <div class="card">
+                            <div class="card-image {{ 'bg-purple' if client['id'] is odd else 'bg-green' }}"></div>
+                            <div class="card-content">
+                                <div class="card-header-row">
+                                    <h3>{{ client['entreprise'] }}</h3>
+                                    <span class="badge">Client Actif</span>
+                                </div>
+                                <p class="contact-name">{{ client['prenom'] }} {{ client['nom'] }}</p>
+                                <div class="card-footer">
+                                    <span class="client-email">{{ client['email'] }}</span>
+                                </div>
                             </div>
                         </div>
-                    </div>
+                    </a>
                     {% else %}
                     <div class="empty-placeholder-wrapper">
                         <div class="empty-placeholder-card">
@@ -52,9 +54,32 @@
             </div>
 
             <div class="bottom-section">
-                <div class="placeholder-content">
-                    <p>Projets récents & Tâches à venir</p>
-                    <span>Cet espace se remplira automatiquement avec vos données projets.</span>
+                <div class="header-flex" style="margin-bottom: 20px;">
+                    <h2 style="font-size: 16px; color: var(--text-light); font-weight: 600; margin: 0;">Projets récents & Tâches à venir</h2>
+                </div>
+                
+                <div class="project-bubbles-grid">
+                    {% if projets_recents %}
+                        {% for projet in projets_recents %}
+                        <div class="project-bubble">
+                            <div class="bubble-info">
+                                <div class="bubble-header-flex">
+                                    <div style="display: flex; flex-direction: column; gap: 4px;">
+                                        <span style="font-size: 10px; text-transform: uppercase; font-weight: 800; color: #00bcd4;">{{ projet.client.entreprise }}</span>
+                                        <span class="p-name">{{ projet.titre }}</span>
+                                    </div>
+                                    <span class="p-tag active">En cours</span>
+                                </div>
+                            </div>
+                            <a href="{{ url_for('afficherProjet', projet_id=projet.id) }}" class="btn-open-project">Ouvrir →</a>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty-project-placeholder">
+                            <div class="placeholder-art">📁</div>
+                            <p>Aucun projet actif pour le moment</p>
+                        </div>
+                    {% endif %}
                 </div>
             </div>
         </div>
@@ -63,8 +88,10 @@
             <div class="action-card">
                 <h3>Gestion</h3>
                 <button class="btn-action btn-add" onclick="openModal()">➕ Ajouter un client</button>
-                <button onclick="window.location.href='{{ url_for('liste_clients_complete') }}?mode=delete'" class="btn-action btn-delete" style="text-decoration: none;">🗑️ Supprimer un client</button>
-                <button class="btn-action btn-edit">📝 Modifier le statut client</button>
+                <a href="{{ url_for('liste_clients_complete') }}?mode=delete" class="btn-action btn-delete" style="text-decoration: none;">🗑️ Supprimer un client</a> 
+                
+                <a href="{{ url_for('export_clients_csv') }}" class="btn-action btn-edit" style="text-decoration: none;">📥 Exporter la liste (.csv)</a>
+                
                 <div class="separator"></div>
                 <p class="sidebar-info">Sélectionnez un client pour modifier ses informations ou voir ses projets liés.</p>
             </div>
@@ -84,5 +111,6 @@
 </div>
 
 {% include 'AjoutClient.html' %}
+
 
 {% endblock %}

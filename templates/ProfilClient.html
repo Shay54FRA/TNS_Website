@@ -1,0 +1,56 @@
+{% extends "Base.html" %}
+
+{% block clients %} class="active" {% endblock %}
+
+{% block title %}Profil - {{ client['entreprise'] }}{% endblock %}
+
+{% block css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='Client.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='ProfilClient.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="content-area">
+    <div class="profile-header-minimal">
+        <h1>{{ client['entreprise'] }}</h1>
+        <a href="{{ url_for('liste_clients_complete') }}" class="btn-back-right">← Retour à la liste</a>
+    </div>
+
+    <div class="dashboard-grid">
+        <aside class="sidebar-identity">
+            <div class="identity-card height-fill">
+                <div class="card-banner {{ 'bg-purple' if client['id'] is odd else 'bg-green' }}"></div>
+                
+                <div class="card-body-padding">
+                    <div class="avatar-row">
+                        <div class="avatar-client-small">{{ client['entreprise'][0] }}</div>
+                    </div>
+
+                    <div class="identity-details">
+                        <div class="id-group">
+                            <label>Entreprise</label>
+                            <p>{{ client['entreprise'] }}</p>
+                        </div>
+                        <div class="id-group">
+                            <label>Contact</label>
+                            <p>{{ client['prenom'] }} {{ client['nom'] }}</p>
+                        </div>
+                        <div class="id-group">
+                            <label>Email</label>
+                            <p><a href="mailto:{{ client['email'] }}" class="email-link">{{ client['email'] }}</a></p>
+                        </div>
+                        <div class="id-group">
+                            <label>Téléphone</label>
+                            <p>{{ client['tel'] if client['tel'] else 'Non renseigné' }}</p>
+                        </div>
+                    </div>
+
+                    <hr class="separator-gray">
+
+                    <div class="identity-actions-bottom">
+                        <button class="btn-main-action edit" onclick="openEditModal()">Modifier le profil</button>
+                        <button class="btn-main-action comm" onclick="openCommModal()">Ajouter une communication</button>
+                        <button class="btn-main-action delete" onclick="openDeleteModal()">Supprimer le client</button>
+                    </div>
+                </div>
+            </div>

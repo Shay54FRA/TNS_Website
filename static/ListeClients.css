@@ -22,38 +22,68 @@
 .back-link-top:hover {
     background: #e0f7f9;
     transform: translateX(-5px);
-    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.12);
 }
 
-/* --- Barre d'actions --- */
+/* --- Barre d'actions DESIGNÉ & COLORÉE --- */
 .full-action-bar {
     display: flex;
-    gap: 20px;
+    gap: 15px;
     width: 100%;
-    margin-bottom: 25px;
+    margin-bottom: 30px;
 }
 
-.full-action-bar .btn-action {
+.btn-action {
     flex: 1;
-    padding: 16px;
-    border-radius: 15px;
-    border: 0.1px solid #000000;
+    height: 54px;
+    border-radius: 16px;
+    background: #ffffff;
+    border: 1px solid #f1f5f9;
     font-weight: 700;
-    font-size: 15px;
+    font-size: 14px;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     display: flex;
     justify-content: center;
     align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
 }
 
-.btn-add { background: #ecfeff; color: #0891b2; }
-.btn-delete { background: #fff1f2; color: #e11d48; }
-.btn-edit { background: #f0fdf4; color: #16a34a; }
-
-.full-action-bar .btn-action:hover {
-    filter: brightness(0.95);
+/* Style AJOUTER (Bleu Cyan) */
+.btn-add { 
+    color: #00bcd4; 
+    border-color: #e0f7f9;
+}
+.btn-add:hover { 
+    background: #f0fdff;
+    border-color: #00bcd4;
     transform: translateY(-2px);
+    box-shadow: 0 10px 15px -3px rgba(0, 188, 212, 0.1);
+}
+
+/* Style SUPPRIMER (Rouge) */
+.btn-delete { 
+    color: #e11d48; 
+    border-color: #fee2e2;
+}
+.btn-delete:hover { 
+    background: #fff1f2;
+    border-color: #e11d48;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 15px -3px rgba(225, 29, 72, 0.1);
+}
+
+/* Style EXPORT (Vert) */
+.btn-export { 
+    color: #16a34a; 
+    border-color: #dcfce7;
+}
+.btn-export:hover { 
+    background: #f0fdf4;
+    border-color: #16a34a;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 15px -3px rgba(22, 163, 74, 0.1);
 }
 
 /* --- SECTION DE TRI --- */
@@ -76,15 +106,15 @@
 }
 
 .sort-container select {
-    padding: 8px 12px;
-    border-radius: 10px;
-    border: 0.1px solid #000000;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
     background-color: #ffffff;
     font-size: 14px;
     color: #1a2b3c;
     cursor: pointer;
     outline: none;
-    transition: all 0.2s ease;
+    transition: border-color 0.2s;
 }
 
 .sort-container select:hover {
@@ -100,21 +130,26 @@
 .full-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
-    gap: 35px;
+    gap: 30px;
     width: 100%;
 }
 
-.card {
-    transition: all 0.3s ease;
+/* --- Mode Suppression Actif --- */
+.delete-mode .btn-delete {
+    background: #e11d48 !important;
+    color: #ffffff !important;
+    border: none !important;
+    box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.2);
 }
 
-.card:has(.delete-checkbox:checked) {
-    border: 2px solid #00bcd4;
-    background-color: #f0fdff;
-    transform: scale(1.02);
+.delete-mode .btn-add, 
+.delete-mode .btn-export {
+    opacity: 0.3;
+    pointer-events: none;
+    filter: grayscale(1);
 }
 
-/* --- Mode Suppression & Checkbox --- */
+/* --- Sélection & Checkbox --- */
 .selection-wrapper {
     display: none;
     margin-left: auto;
@@ -146,30 +181,15 @@
 }
 
 .delete-checkbox:checked ~ .custom-checkbox {
-    background-color: #ecfeff;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230891b2'%3E%3Cpath d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E");
+    background-color: #00bcd4;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E");
     background-size: 18px;
     background-repeat: no-repeat;
     background-position: center;
+    border-color: #00bcd4;
 }
 
-/* --- Effet Mode Suppression Actif --- */
-.delete-mode .btn-delete {
-    background-color: #e11d48 !important;
-    color: white !important;
-    border: 2px solid #9f1239;
-    box-shadow: inset 0 4px 6px rgba(0, 0, 0, 0.2);
-    transform: scale(0.98);
-}
-
-.delete-mode .btn-add, 
-.delete-mode .btn-edit {
-    opacity: 0.5;
-    pointer-events: none;
-    filter: grayscale(100%);
-}
-
-/* --- Pop-up --- */
+/* --- Pop-up de suppression --- */
 .delete-popup {
     position: fixed;
     bottom: 30px;
@@ -177,71 +197,32 @@
     background: white;
     padding: 20px;
     border-radius: 20px;
-    box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.15);
     border: 1px solid #f1f5f9;
     transform: translateY(150%);
     transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     z-index: 1000;
-    min-width: 250px;
 }
 
 .delete-popup.visible { transform: translateY(0); }
 
-.delete-popup p { margin: 0 0 15px 0; font-weight: 700; font-size: 14px; color: #1e293b; }
-
-.popup-buttons { display: flex; gap: 10px; }
-
-.btn-popup-cancel { background: #f1f5f9; color: #64748b; padding: 10px; border-radius: 10px; border: none; cursor: pointer; flex: 1; transition: background 0.2s; }
-.btn-popup-cancel:hover { background: #e2e8f0; }
-
-.btn-popup-confirm { background: #ecfeff; color: #0891b2; padding: 10px; border-radius: 10px; border: none; cursor: pointer; flex: 1; font-weight: 700; transition: background 0.2s; }
-.btn-popup-confirm:hover { background: #cffafe; }
-
-/* Style pour le bouton désactivé */
-.btn-popup-confirm.btn-disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-    filter: grayscale(1); 
-    pointer-events: none; 
-}
-
-
-/* --- AJOUT : OPTION TOUT SÉLECTIONNER --- */
-.select-all-container {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 15px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid #f1f5f9;
-}
-
-.select-all-container input[type="checkbox"] {
-    width: 18px;
-    height: 18px;
+/* --- Interaction des cartes --- */
+.client-card {
     cursor: pointer;
-    accent-color: #0891b2;
+    background: #fff;
+    border: 1px solid #f1f5f9;
+    border-radius: 20px;
+    transition: all 0.3s ease;
 }
 
-.select-all-container label {
-    cursor: pointer;
-    font-weight: 600;
-    font-size: 14px;
-    color: #334155;
-    user-select: none;
+.client-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.05);
 }
-.btn-popup-cancel { background: #f1f5f9; color: #64748b; padding: 10px; border-radius: 10px; border: none; cursor: pointer; flex: 1; transition: background 0.2s; }
-.btn-popup-cancel:hover { background: #e2e8f0; }
 
-.btn-popup-confirm { background: #ecfeff; color: #0891b2; padding: 10px; border-radius: 10px; border: none; cursor: pointer; flex: 1; font-weight: 700; transition: background 0.2s; }
-.btn-popup-confirm:hover { background: #cffafe; }
-
-/* Style pour le bouton désactivé */
-.btn-popup-confirm.btn-disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-    filter: grayscale(1); 
-    pointer-events: none; 
+.delete-mode .client-card:has(.delete-checkbox:checked) {
+    border: 2px solid #e11d48;
+    background-color: #fff1f2;
 }
 
 @keyframes fadeIn {

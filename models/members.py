@@ -13,3 +13,6 @@ class Members(db.Model):
     jalons = db.relationship('Jalons', backref='member', lazy=True)
     documents = db.relationship('Documents', backref='member', lazy=True, cascade="all, delete-orphan")
     specialisations = db.relationship("DomainesMembers", backref='member', lazy=True, cascade ="all, delete-orphan")
+    note = db.Column(db.Text, nullable=True)
+ #modif
+
