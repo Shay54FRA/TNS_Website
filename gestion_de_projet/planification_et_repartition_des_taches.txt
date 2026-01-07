@@ -1,0 +1,58 @@
+Planification : 
+
+Découpage global du projet
+Phase               Dates            Objectifs
+Phase de cadrage    01/12 → 14/12    Organisation, architecture, setup technique
+Sprint 1            14/12 → 23/12    Développement des fonctionnalités principales
+Sprint 2            23/12 → 07/01    Finalisation, tests, documentation 
+
+
+
+À noter qu’une première version du projet a été mise en place et fusionnée dès le 1er décembre, afin de disposer rapidement d’une base saine pour le développement.
+
+
+Composition de l’équipe
+
+Nom         Rôle
+Nathan      Chef de projet / Développeur 
+Camille     Développeuse
+Grégoire    Développeur
+Aimé        Développeur
+
+
+Bien que chaque membre ait eu un périmètre principal, le projet a été mené de façon collaborative, avec une participation croisée aux différentes parties du code et à la réflexion globale.
+
+Repartition des taches : 
+
+
+Camille – Développeuse
+
+- Mise en place initiale du projet Flask
+- Développement de la page d’accueil
+- Développement de la page de connexion et gestion de session
+- Développement de la page utilisateur
+
+
+
+Grégoire – Développeur 
+
+- Développement de la gestion des clients
+- Implémentation du CRUD clients
+- Gestion de l’historique des interactions
+- Import / export CSV
+
+
+Aimé – Développeur 
+
+- Développement de la gestion des intervenants
+- Création des pages associées (CRUD)
+- Intégration des données côté interface utilisateur
+- 
+
+
+Nathan – Chef de projet
+
+- Organisation et suivi du projet
+- Modélisation et implémentation de la base de données
+- Développement de la page liée à la gestion des projets
+-  supervisation du projet

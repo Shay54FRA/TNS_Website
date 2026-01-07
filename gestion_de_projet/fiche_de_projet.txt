@@ -1,0 +1,42 @@
+- Resume du projet : 
+
+Application Web pour TNS dont l'objectif est de faciliter la prospection commerciale, la gestion des clients, le suivi des projets et des intervenants.
+
+Elle est commandee par TNS.
+
+
+
+- Perimetre Fonctionnel : 
+
+Authentification renforcee
+Gestion des clients/prospects
+Gestion des projets
+Gestion des intervenants
+Algorithme de matching
+Historique des missions realisees et des interactions 
+Creation de la BDD
+Mise en place d'un tableau de bord
+
+- Fiche technique : 
+
+Pour le BackEnd : python avec le framework Flask
+Pour la BDD : SQLite3
+Pour le FrontEnd : HTML, CSS, Jinja2
+Pour le Script : JavaScript
+Pour la Gestion de versions : Git (GitHub / GitLab)
+Pour la Méthode agile : Sprints + Kanban
+Pour l'ORM : SQLAlchemy
+
+
+- Jalons : 
+
+Phase               Dates            Objectifs
+Phase de cadrage    01/12 → 14/12    Organisation, architecture, setup technique
+Sprint 1            14/12 → 23/12    Développement des fonctionnalités principales
+Sprint 2            23/12 → 07/01    Finalisation, tests, documentation 
+
+- Conclusion : 
+
+
+L’adoption d’une organisation agile, combinée à une répartition claire des responsabilités, nous a permis de mener à bien ce projet dans les délais impartis.
+Le développement incrémental a garanti une application fonctionnelle à chaque étape, facilitant les tests, la démonstration finale et la compréhension globale du système.
