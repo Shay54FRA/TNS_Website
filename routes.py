@@ -15,7 +15,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 # Base De Données
 BDD = "instance/database.db"
 
-
+# FONCTIONS :
 def role_user():
     """
     Fonction pour avoir le rôle d'un user (trésorier,... si user = member, et intervenant si user=intervenant)
@@ -28,7 +28,7 @@ def role_user():
         statut = 'intervenant'
     return statut
 
-
+# ROUTES
 @app.context_processor
 def inject_user():
     """
@@ -117,91 +117,111 @@ def deconnexion():
 def accueil():
 
     user_id = current_user.id
+    today = datetime.now().date()
 
-    # 1. Projet le plus récent de l'utilisateur
-    projet_recent = Projets.query.filter_by(chefDeProjet=user_id).order_by(Projets.id.desc()).first()
-
-    # 2. Client associé au projet récent
-    client_recent = Clients.query.get(projet_recent.commanditaire) if projet_recent else None
-
-    # 3. Gestion du jalon actuel pour la carte d'accueil
-    jalon_actuel = None
-    date_limite_jalon = None
-    jalon_actuel_obj = None
-
-    if projet_recent:
-        # On récupère le prochain jalon à venir (le plus proche dans le futur ou le premier trouvé)
-        jalon_actuel_obj = Jalons.query.filter_by(idProjet=projet_recent.id).order_by(Jalons.echeance.asc()).first()
-
-        if jalon_actuel_obj:
-            jalon_actuel = jalon_actuel_obj.titre
-            date_limite_jalon = jalon_actuel_obj.echeance
-
-    # 4. Calcul du badge d'urgence
-    badge_jalon = None
-    couleur_badge_jalon = 'badge purple'
-
-    if date_limite_jalon:
-        echeance_date = date_limite_jalon
-        if isinstance(date_limite_jalon, datetime):
-            echeance_date = date_limite_jalon.date()
-
-        today = datetime.now().date()
-        jours_restants = (echeance_date - today).days
-
-        if jours_restants <= 3:
-            badge_jalon = "Urgent"
-            couleur_badge_jalon = 'badge orange'
-        else:
-            badge_jalon = "Non Urgent"
-            couleur_badge_jalon = 'badge green'
-
-    # Récupération de tous les projets du user (Chef de projet ou Intervenant)
+    #RÉCUPÉRATION DE TOUS LES PROJETS
     projets_intervenant_ids = [a.idProjet for a in Autorisations.query.filter_by(idIntervenant=user_id).all()]
-    projets_bruts = Projets.query.filter(
-        (Projets.chefDeProjet == user_id) | (Projets.id.in_(projets_intervenant_ids))
-    ).all()
+
+    projets_bruts = Projets.query.filter((Projets.chefDeProjet == user_id) | (Projets.id.in_(projets_intervenant_ids))).all()
 
     projets_utilisateur = []
-
+    
     for p in projets_bruts:
-        # On cherche le jalon le plus lointain pour définir la date de fin du projet
+
+        # Trouver le jalon le plus lointain pour la date de fin du projet
         dernier_jalon = Jalons.query.filter_by(idProjet=p.id).order_by(Jalons.echeance.desc()).first()
         
-        # On stocke l'objet date réel pour le tri (et une valeur par défaut si aucun jalon)
+        # Stockage de la date réelle pour le tri
         p.date_fin_reelle = dernier_jalon.echeance if dernier_jalon else datetime.max.date()
-        
-        # Formatage pour l'affichage
+
+        # Formatage pour le tableau
         p.date_fin_formatee = dernier_jalon.echeance.strftime('%d %b %Y') if dernier_jalon else "Non définie"
-        
-        # Définition du rôle
-        p.role_dans_projet = "Chef de Projet" if p.chefDeProjet == user_id else "Intervenant"
         
         projets_utilisateur.append(p)
 
-    # Tri par date d'échéance 
-    projets_utilisateur.sort(key=lambda x: x.date_fin_reelle)
+    # Tri de la liste complète par deadline la plus proche
+    projets_utilisateur.sort(key=lambda projet: projet.date_fin_reelle) # Pour chaque projet dans la liste, on regarde sa propriété date_fin_reelle et on l'utilise pour le classement
 
-    for p in projets_utilisateur:
-        # On cherche le jalon qui a l'échéance la plus lointaine pour ce projet
-        dernier_jalon = Jalons.query.filter_by(idProjet=p.id).order_by(Jalons.echeance.desc()).first()
+    # DÉFINITION DU PROJET LE PLUS URGENT
+    # On prend le premier de la liste triée
+    projet_urgent = projets_utilisateur[0] if projets_utilisateur else None
 
-        if dernier_jalon:
-            # On formate la date proprement (ex: 08 Jan 2026)
-            p.date_fin_formatee = dernier_jalon.echeance.strftime('%d %b %Y')
+    # CLIENT ET JALON ASSOCIÉS AU PROJET URGENT
+    client_recent = None
+    jalon_actuel_obj = None
+    jalon_actuel_titre = "Aucun jalon"
+    date_limite_jalon = None
+
+    # INITIALISATION VARIABLES POUR BADGES
+    badge_jalon = "Aucun"
+    couleur_badge_jalon = 'badge purple'
+    badge_projet = "Aucun"
+    couleur_badge_projet = "badge purple"
+
+
+    if projet_urgent:
+
+        # CALCUL DU BADGE DU PROJET 
+        date_fin_p = projet_urgent.date_fin_reelle
+
+        if isinstance(date_fin_p, datetime):
+            date_fin_p = date_fin_p.date()
+
+        diff_projet = (date_fin_p - today).days
+
+        if diff_projet < 0: # date dépassée
+            badge_projet = "En retard"
+            couleur_badge_projet = "badge red"
+
+        elif diff_projet <= 3: # moins de 3 jours restant
+            badge_projet = "Urgent"
+            couleur_badge_projet = "badge orange"
+
         else:
-            p.date_fin_formatee = "Non définie"
+            badge_projet = "En cours"
+            couleur_badge_projet = "badge green"
 
+        # CLIENT 
+        client_recent = Clients.query.get(projet_urgent.commanditaire)
+
+        # JALON
+        jalon_actuel_obj = Jalons.query.filter_by(idProjet=projet_urgent.id).order_by(Jalons.echeance.asc()).first()
+
+        if jalon_actuel_obj:
+
+            jalon_actuel_titre = jalon_actuel_obj.titre
+            date_limite_jalon = jalon_actuel_obj.echeance
+            
+            # CALCUL DU BADGE DU JALON
+            echeance_j = date_limite_jalon
+            if isinstance(echeance_j, datetime):
+                echeance_j = echeance_j.date()
+
+            diff_jalon = (echeance_j - today).days
+
+            if diff_jalon < 0:
+                badge_jalon = "En retard"
+                couleur_badge_jalon = 'badge red'
+
+            elif diff_jalon <= 3:
+                badge_jalon = "Urgent"
+                couleur_badge_jalon = 'badge orange'
+
+            else:
+                badge_jalon = "En cours"
+                couleur_badge_jalon = 'badge green'
 
     return render_template(
         'Accueil.html',
-        projet=projet_recent,
+        prenom=current_user.prenom,
+        projet=projet_urgent,
         client=client_recent,
-        user=current_user,
-        jalon_actuel=jalon_actuel,
-        date_limite_jalon=date_limite_jalon,
+        jalon_actuel=jalon_actuel_titre,
+        date_limite_jalon=date_limite_jalon.strftime('%d/%m/%Y') if date_limite_jalon else "N/A",
         badge_jalon=badge_jalon,
-        couleur_badge=couleur_badge_jalon,
+        couleur_badge=couleur_badge_jalon,      
+        badge_projet=badge_projet,               
+        couleur_badge_projet=couleur_badge_projet,
         jalon=jalon_actuel_obj,
         projets_utilisateur=projets_utilisateur,
     )
@@ -704,8 +724,22 @@ def parametres():
 @app.route('/user', methods=['GET', 'POST'])
 @login_required
 def user():
+
+    # On cherche dans les deux tables
     member = Members.query.filter_by(id=current_user.id).first()
     inter = Intervenants.query.filter_by(id=current_user.id).first()
+
+    # STATUT
+    # Si c'est un membre, on prend son statut (Président, Trésorier, etc.)
+    # Si c'est un intervenant, on affiche son rôle global (Intervenant)
+
+    if member:
+        statut_affiche = member.statut
+        email_affiche = member.email
+
+    else:
+        statut_affiche = current_user.role  # "Intervenant" (attribut de la classe User)
+        email_affiche = inter.email
 
     L_domaines = [
         ('dev_web', 'Développement Web'),
@@ -716,33 +750,50 @@ def user():
         ('mobile', 'Développement Mobile'),
     ]
 
+    # MISE A JOUR DES COMPETENCES
     if request.method == 'POST':
-        # Mise à jour des compétences
-        if 'submit_skills' in request.form and inter:
-            for domaine_id, domaine_name in L_domaines:
-                lvl = request.form.get(f'skill_{domaine_id}')
-                if lvl is not None:
-                    lvl = int(lvl)
+
+        for domaine_id, _ in L_domaines:
+            lvl = request.form.get(f'skill_{domaine_id}')
+            if lvl is not None:
+                lvl = int(lvl)
+                
+                if member:
+                    # On enregistre dans DomainesMembers pour un membre
+                    spec = DomainesMembers.query.filter_by(idMember=member.id, domaine=domaine_id).first()
+                    if spec:
+                        spec.niveau = lvl
+                    else:
+                        db.session.add(DomainesMembers(idMember=member.id, domaine=domaine_id, niveau=lvl))
+                
+                elif inter:
+                    # On enregistre dans Specialisations pour un intervenant
                     spec = Specialisations.query.filter_by(id=inter.id, domaine=domaine_id).first()
                     if spec:
                         spec.niveau = lvl
                     else:
                         db.session.add(Specialisations(id=inter.id, domaine=domaine_id, niveau=lvl))
-            db.session.commit()
-            flash("Compétences enregistrées !")
-            return redirect(url_for('user'))
+        
+        db.session.commit()
+        flash("Compétences enregistrées !")
+        return redirect(url_for('user'))
 
-    # Préparer les niveaux pour le template
+    # RÉCUPÉRATION DES COMPÉTENCES POUR L'AFFICHAGE
     user_skills = {}
-    if inter:
+
+    if member:
+        specs = DomainesMembers.query.filter_by(idMember=member.id).all()
+        user_skills = {s.domaine: s.niveau for s in specs}
+
+    elif inter:
         specs = Specialisations.query.filter_by(id=inter.id).all()
         user_skills = {s.domaine: s.niveau for s in specs}
 
     return render_template('User.html',
-                           prenom=member.prenom,
-                           nom=member.nom,
-                           email=member.email,
-                           statut=member.statut,
+                           prenom=current_user.prenom,
+                           nom=current_user.nom,
+                           email=email_affiche,
+                           statut=statut_affiche,
                            liste_domaines=L_domaines,
                            user_skills=user_skills)
 

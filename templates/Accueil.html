@@ -16,9 +16,9 @@
             <div class="card-header">
                 <h3>Projet récent</h3>
                 {% if projet %}
-                    <span class="badge purple">Actif</span>
+                    <span class="{{couleur_badge_projet}}">{{badge_projet}}</span>
                 {% else %}
-                    <span class="badge gray">Aucun</span>
+                    <span class="badge purple">Aucun</span>
                 {% endif %}
             </div>
 
