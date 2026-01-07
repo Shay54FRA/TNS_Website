@@ -1,0 +1,47 @@
+{% extends "Base.html"%}
+
+{% block intervenants%} class="active" {% endblock %}
+
+{% block title %}AjouterIntervenants{% endblock %}
+
+{% block content %} 
+
+
+
+<body>
+
+<h1>Ajouter un intervenant</h1>
+
+<form method="post" action="/intervenants">
+    <label>Nom d'utilisateur* :</label><br>
+    <input type="text" name="username" required><br><br>
+
+    <label>Mot de passe* :</label><br>
+    <input type="password" name="mdp" required><br><br>
+
+    <label>Nom :</label><br>
+    <input type="text" name="nom"><br><br>
+
+    <label>Prénom :</label><br>
+    <input type="text" name="prenom"><br><br>
+
+    <label>Email :</label><br>
+    <input type="email" name="email"><br><br>
+
+    <button type="submit">Enregistrer</button>
+</form>
+
+<br>
+<form action="/intervenants" method="get">
+    <button type="submit">Annuler</button>
+</form>
+
+</body>
+
+
+
+
+
+
+
+{% endblock %}
