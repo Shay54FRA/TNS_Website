@@ -1,6 +1,8 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField, TextAreaField, SelectMultipleField, SubmitField, SelectField, DateField, widgets
+from wtforms import StringField, TextAreaField, SelectMultipleField, SubmitField, SelectField, DateField, widgets, IntegerField
 from wtforms.validators import DataRequired, Length, ValidationError
+from wtforms.widgets import NumberInput
+from flask_wtf.file import FileField, FileAllowed
 from datetime import date
 
 # Ce widget permet d'afficher des cases à cocher au lieu d'une liste déroulante classique
@@ -28,14 +30,12 @@ class NouveauProjetForm(FlaskForm):
     chefDeProjet = SelectField("Chef de Projet", choices=[], validators=[DataRequired()])
 
     # 5. Domaines
-    domaines = MultiCheckboxField('Domaines concernés', choices=[
-        ('dev_web', 'Développement Web'),
-        ('cyber', 'Cybersécurité'),
-        ('ia', 'Intelligence Artificielle'),
-        ('data', 'Data Science'),
-        ('infra', 'Infrastructure & Cloud'),
-        ('mobile', 'Développement Mobile'),
-    ])
+    dev_web = IntegerField('Développement Web', default=0, widget=NumberInput(min=0, max=5))
+    cyber = IntegerField('Cybersécurité', default=0, widget=NumberInput(min=0, max=5))
+    ia = IntegerField('Intelligence Artificielle', default=0, widget=NumberInput(min=0, max=5))
+    data = IntegerField('Data Science', default=0, widget=NumberInput(min=0, max=5))
+    infra = IntegerField('Infrastructure & Cloud', default=0, widget=NumberInput(min=0, max=5))
+    mobile = IntegerField('Développement Mobile', default=0, widget=NumberInput(min=0, max=5))
 
     # 6. Intervenants
     intervenants = MultiCheckboxField('Intervenants assignés', choices=[])
@@ -54,3 +54,9 @@ class JalonForm(FlaskForm):
     descript = TextAreaField('Description')
     echeance = DateField('Échéance', validators=[DataRequired()])
     submit = SubmitField('Enregistrer le jalon')
+
+class UploadDocForm(FlaskForm):
+    document = FileField('Choisir un document', validators=[
+        FileAllowed(['pdf', 'png', 'jpg', 'docx'], 'Documents seulement !')
+    ])
+    submit = SubmitField('Envoyer')

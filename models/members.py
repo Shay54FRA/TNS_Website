@@ -11,3 +11,5 @@ class Members(db.Model):
     statut = db.Column(db.String(20))
     projets = db.relationship('Projets', backref='chefDeProj', lazy=True)
     jalons = db.relationship('Jalons', backref='member', lazy=True)
+    documents = db.relationship('Documents', backref='member', lazy=True, cascade="all, delete-orphan")
+    specialisations = db.relationship("DomainesMembers", backref='member', lazy=True, cascade ="all, delete-orphan")
