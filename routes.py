@@ -542,6 +542,34 @@ def supprimer_doc(doc_id):
 
 
 
+from flask import Flask, render_template, redirect, url_for, request, session, flash, jsonify, send_from_directory
+import sqlite3
+from models import Projets, Intervenants, Autorisations, Jalons, Members, Clients, Domaines, Specialisations, DocsProjets, DocsMembers, DocsIntervenants, DomainesMembers, Documents
+from models.user import User
+from forms import NouveauProjetForm, JalonForm, UploadDocForm
+from database import db
+from datetime import date, datetime
+import os
+from flask_login import login_user, logout_user, login_required, current_user
+from app import app, db, login_manager
+from werkzeug.utils import secure_filename
+
+# AJOUTS POUR FORCER LE RECHARGEMENT DES TEMPLATES 
+app.config['TEMPLATES_AUTO_RELOAD'] = True
+app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 0
+
+
+
+
+
+
+
+################################################
+#                    Clients                   #
+################################################
+
+
+
 @app.route('/clients')
 @login_required
 def clients():
