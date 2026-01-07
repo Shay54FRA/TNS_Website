@@ -171,13 +171,13 @@ def afficherProjet_depuis_Accueil(projet_id):
 @app.route('/projets')
 @login_required
 def projets():
-    liste_projets = Projets.query.all()
+    liste_projets = Projets.query.all() # On récupère tous les projets
 
     for projet in liste_projets:
         total = len(projet.jalons)
         if total > 0:
             termines = len([j for j in projet.jalons if j.validation])
-            projet.pourcentage = int((termines / total) * 100)
+            projet.pourcentage = int((termines / total) * 100) # Déterminer le pourcentage de complétion de chacun
         else:
             projet.pourcentage = 0
 
@@ -209,7 +209,7 @@ def gestion_jalon(projet_id, jalon_id=None):
         form.populate_obj(jalon)
         jalon.echeance = form.echeance.data
         nbjalons = len(projet.jalons)
-        jalon.idInterne = nbjalons+1
+        jalon.idInterne = nbjalons+1 #On le place d'office en dernier
         
         db.session.add(jalon)
         db.session.commit()
@@ -262,7 +262,7 @@ def valider_jalon(jalon_id):
 @login_required
 def supprimer_jalon(jalon_id):
     jalon = Jalons.query.get_or_404(jalon_id)
-    p_id = jalon.idProjet
+    p_id = jalon.idProjet # Pour rediriger vers la bonne page
     db.session.delete(jalon)
     db.session.commit()
     return redirect(url_for('afficherProjet', projet_id=p_id))
@@ -407,7 +407,7 @@ def modifier_projet(projet_id):
     return render_template('CreerProjet.html', form=form, edit_mode=True)
 
 @app.route('/upload/<string:type_entite>/<int:entite_id>', methods=['POST'])
-# @login_required
+@login_required
 def upload_universel(type_entite, entite_id):
     form = UploadDocForm()
     
@@ -442,11 +442,10 @@ def upload_universel(type_entite, entite_id):
         flash(f'Document ajouté au {type_entite} !', 'success')
 
     # Redirection dynamique vers la page d'où l'on vient
-    # On suppose que tes routes suivent un schéma logique
     return redirect(request.referrer)
 
 @app.route('/document/supprimer/<int:doc_id>', methods=['POST'])
-# @login_required
+@login_required
 def supprimer_doc(doc_id):
     document = Documents.query.get_or_404(doc_id)
     try:
@@ -705,6 +704,7 @@ def matching_hub():
 
 # --- SENS A : Intervenant cherche Projets ---
 @app.route('/matching/intervenant/<int:id_id>')
+@login_required
 def matching_intervenant(id_id):
     intervenant = Intervenants.query.get_or_404(id_id)
     comp_interv = {s.domaine: s.niveau for s in intervenant.specialisations}
@@ -730,6 +730,7 @@ def matching_intervenant(id_id):
 
 # --- SENS B : Projet cherche Intervenants ---
 @app.route('/matching/projet/<int:p_id>')
+@login_required
 def matching_projet(p_id):
     projet = Projets.query.get_or_404(p_id)
     besoins = {d.domaine: d.niveau for d in projet.domaines}
@@ -754,6 +755,7 @@ def matching_projet(p_id):
     return render_template('Matching.html', type='intervenant', source=projet, results=sorted(results, key=lambda x: x['score'], reverse=True))
 
 @app.route('/assigner/<int:p_id>/<int:i_id>', methods=['POST'])
+@login_required
 def assigner(p_id, i_id):
     nouvelle_auth = Autorisations(idProjet=p_id, idIntervenant=i_id)
     db.session.add(nouvelle_auth)

@@ -17,10 +17,9 @@ def test_creation_projet_via_route(auth_client, app):
     }
     
     # Note: Ce test échouera si les IDs 1 n'existent pas. 
-    # Il faut souvent peupler la BDD au début du test.
     
 def test_logique_matching(app):
-    """Test unitaire de l'algorithme de matching (sans passer par la route)"""
+    """Test unitaire de l'algorithme de matching"""
     with app.app_context():
         # 1. Projet demande Dev Web niveau 5
         p = Projets(id=99, titre="Web App", commanditaire=1, chefDeProjet=1)
@@ -36,7 +35,7 @@ def test_logique_matching(app):
         
         db.session.commit()
 
-        # 3. Simulation de ton algo
+        # 3. Simulation de l'algo
         score = 0
         comp_interv = {s.domaine: s.niveau for s in i.specialisations}
         for d in p.domaines:

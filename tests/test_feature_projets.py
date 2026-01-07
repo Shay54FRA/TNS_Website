@@ -122,7 +122,7 @@ def test_cycle_vie_complet_projet_jalons(auth_client, app):
         assert j_nouveau.idInterne == 2
         j_nouveau_id = j_nouveau.id
 
-    # --- ETAPE 3 : ÉCHANGE DE PLACE (SWAP) ---
+    # --- ETAPE 3 : ÉCHANGE DE PLACE ---
     # On monte le Jalon 2 (Nouveau) vers le haut. Il doit devenir idInterne=1
     auth_client.get(f'/jalon/ordonner/{j_nouveau_id}/up', follow_redirects=True)
 
@@ -152,7 +152,7 @@ def test_cycle_vie_complet_projet_jalons(auth_client, app):
         # Il ne doit rester qu'un seul jalon
         count = Jalons.query.filter_by(idProjet=projet_id).count()
         assert count == 1
-        # Vérifions que celui qui reste est bien le "Nouveau"
+        #Celui qui reste est bien le "Nouveau"
         restant = Jalons.query.filter_by(idProjet=projet_id).first()
         assert restant.id == j_nouveau_id
 
