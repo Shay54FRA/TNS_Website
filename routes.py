@@ -559,10 +559,86 @@ def add_client():
     # Redirection vers la liste complète pour voir le nouveau client
     return redirect(url_for('liste_clients_complete'))
 
-@app.route('/intervenants')
+
+@app.route('/intervenants', methods=['GET', 'POST'])
 @login_required
 def intervenants():
-    return render_template('Intervenants.html')
+    conn = sqlite3.connect(BDD)
+    conn.row_factory = sqlite3.Row
+    cursor = conn.cursor()
+
+    # Ici on récupère TOUS les intervenants 
+    cursor.execute("SELECT * FROM intervenants ORDER BY id DESC")
+    tous_les_intervenants = cursor.fetchall()
+
+    conn.close()
+    return render_template('Intervenants.html', intervenants=tous_les_intervenants)
+    
+@app.route('/SupprimerIntervenant',  methods=['GET', 'POST'])
+def SupprimerIntervenant():
+    if request.method == 'POST':
+        intervenant_id = request.form.get('intervenant_id')
+        if intervenant_id:
+            conn = sqlite3.connect(BDD)
+            cursor = conn.cursor()
+            cursor.execute("DELETE FROM intervenants WHERE id = ?", (intervenant_id,))
+            conn.commit()
+            conn.close()
+    return redirect(url_for('intervenants'))
+
+@app.route('/ModifierIntervenant/<int:intervenant_id>', methods=['GET', 'POST'])
+def ModifierIntervenant(intervenant_id):
+    if request.method == 'GET':
+        conn = sqlite3.connect(BDD)
+        conn.row_factory = sqlite3.Row
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM intervenants WHERE id = ?", (intervenant_id,))
+        intervenant = cursor.fetchone()
+        conn.close()
+        return render_template('ModifierIntervenant.html', intervenant=intervenant)
+    if request.method == 'POST':
+        intervenant_id = request.form.get('intervenant_id')
+        nom = request.form.get('nom')
+        prenom = request.form.get('prenom')
+        email = request.form.get('email')
+        disponible = True if request.form.get('disponible') else False
+
+        if intervenant_id:
+            conn = sqlite3.connect(BDD)
+            cursor = conn.cursor()
+            cursor.execute('''
+                UPDATE intervenants
+                SET nom = ?, prenom = ?, email = ?, disponible = ?
+                WHERE id = ?
+            ''', (nom, prenom, email, disponible, intervenant_id))
+            conn.commit()
+            conn.close()
+        return redirect('/intervenants')
+    return render_template('ModifierIntervenant.html', intervenant=intervenant)
+
+@app.route('/AjouterIntervenants', methods=['GET', 'POST'])
+def AjouterIntervenants():
+    if request.method == 'POST':
+        username = request.form.get('username')
+        mdp = request.form.get('mdp')
+        nom = request.form.get('nom')
+        prenom = request.form.get('prenom')
+        email = request.form.get('email')
+        disponible = True if request.form.get('disponible') else False
+
+        
+        if username and mdp:
+            conn = sqlite3.connect(BDD)
+            cursor = conn.cursor()
+            cursor.execute('''
+                INSERT INTO intervenants (username, mdp, nom, prenom, email, disponible)
+                VALUES (?, ?, ?, ?, ?, ?)
+            ''', (username, mdp, nom, prenom, email, disponible))
+            conn.commit()
+            conn.close()
+        return redirect('/intervenants')
+    return render_template('AjouterIntervenants.html')
+
 
 @app.route('/parametres')
 @login_required

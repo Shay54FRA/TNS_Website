@@ -206,5 +206,42 @@ BDD = "instance/database.db"
 # Importer les routes
 from routes import *
 
+
+@app.route('/intervenant', methods=['GET', 'POST'])
+def gestion_intervenants():
+    afficher_formulaire = False
+
+    if request.method == 'POST':
+        username = request.form.get('username')
+        mdp = request.form.get('mdp')
+        nom = request.form.get('nom')
+        prenom = request.form.get('prenom')
+        email = request.form.get('email')
+        disponible = True if request.form.get('disponible') else False
+
+        if username and mdp:  # obligatoire
+            nouvel_intervenant = Intervenants(
+                username=username,
+                mdp=mdp,
+                nom=nom,
+                prenom=prenom,
+                email=email,
+                disponible=disponible
+            )
+            db.session.add(nouvel_intervenant)
+            db.session.commit()
+
+        return redirect('/intervenant')
+
+    if request.args.get('action') == 'ajouter':
+        afficher_formulaire = True
+
+    intervenants = Intervenants.query.all()
+    return render_template('intervenant.html',
+                           intervenants=intervenants,
+                           afficher_formulaire=afficher_formulaire)
+
+
 if __name__ == '__main__':
     app.run(debug=True)
+

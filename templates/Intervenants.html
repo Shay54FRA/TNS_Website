@@ -2,8 +2,56 @@
 
 {% block intervenants%} class="active" {% endblock %}
 
-{% block title %}Intervanants{% endblock %}
+{% block title %}Intervenants{% endblock %}
 
 {% block content %} 
-    Insérer ici le code spécifique à la page intervenants
+<body>
+    <div class="welcome-section">
+        <h1>Gestion des intervenants</h1>
+        <p>Modifiez la liste des intervenants de vos projets.</p>
+    </div>
+<hr>
+
+
+<!-- BOUTON POUR AFFICHER LE FORMULAIRE -->
+<a href="{{ url_for('AjouterIntervenants') }}"> Ajouter un intervenant</a>
+
+
+<h1>Liste des intervenants</h1>
+
+{% if intervenants %}
+    <table border="1" cellpadding="5" cellspacing="0">
+        <thead>
+            <tr>
+                <th>Username</th>
+                <th>Nom</th>
+                <th>Prénom</th>
+                <th>Email</th>
+                <th>Disponible</th>
+                <th>Action</th>
+
+            </tr>
+        </thead>
+        <tbody>
+            {% for i in intervenants %}
+            <tr>
+                <td>{{ i['username'] }}</td>
+                <td>{{ i['nom'] }}</td>
+                <td>{{ i['prenom'] }}</td>
+                <td>{{ i['email'] }}</td>
+                <td>{{ 'Oui' if i['disponible'] else 'Non' }}</td>
+                <td><a href="{{ url_for('SupprimerIntervenant', intervenant_id=i['id']) }}">Supprimer</a> <a href="{{ url_for('ModifierIntervenant', intervenant_id=i['id']) }}">Modifier</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>Aucun intervenant trouvé.</p>
+{% endif %}
+
+
+
+</body>
+</html>
+
 {% endblock %}
